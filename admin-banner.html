@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banner Management - Prime Properties Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1a365d',
+                        secondary: '#2d3748'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .sidebar-transition {
+            transition: all 0.3s ease-in-out;
+        }
+
+        .sidebar-collapsed {
+            width: 80px !important;
+        }
+
+        .sidebar-text {
+            transition: opacity 0.2s ease-in-out;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .sidebar-collapsed .sidebar-text {
+            opacity: 0;
+            width: 0;
+        }
+
+        .main-content-shift {
+            transition: margin-left 0.3s ease-in-out;
+        }
+
+        .mobile-sidebar {
+            transform: translateX(-100%);
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .mobile-sidebar.open {
+            transform: translateX(0);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 50;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.4);
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Add to your existing CSS or create new style tag */
+        .slide-preview {
+            display: inline-block;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        #slidesPreview {
+            display: flex !important;
+            flex-wrap: wrap !important;
+            gap: 12px !important;
+            padding: 15px !important;
+            background-color: #f8fafc !important;
+            border-radius: 8px !important;
+            border: 1px dashed #d1d5db !important;
+            min-height: 120px !important;
+            margin-top: 15px !important;
+        }
+
+        #slidesPreview img {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover !important;
+            border-radius: 6px !important;
+        }
+
+        #slidesUploadArea {
+            border: 2px dashed #cbd5e0 !important;
+            padding: 30px !important;
+            text-align: center !important;
+            cursor: pointer !important;
+            transition: all 0.3s !important;
+        }
+
+        #slidesUploadArea:hover {
+            border-color: #4299e1 !important;
+            background-color: #ebf8ff !important;
+        }
+        
+        .slide-preview img {
+            max-width: 150px;
+            max-height: 100px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .slide-remove-btn {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #ef4444;
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        img.logo {
+            width: 70%;
+            height: auto;
+        }
+        
+        /* Mobile sidebar scrolling */
+        #mobileSidebarContent {
+            overflow-y: auto;
+            max-height: 100vh;
+        }
+        #mobileSidebarContent nav {
+            max-height: calc(100vh - 80px);
+            overflow-y: auto;
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #fff;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transform: translateX(120%);
+            transition: transform 0.3s ease-in-out;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            max-width: 350px;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            border-left: 4px solid #38a169;
+        }
+
+        .toast.error {
+            border-left: 4px solid #e53e3e;
+        }
+
+        .toast .icon {
+            margin-right: 10px;
+            font-size: 20px;
+        }
+
+        .toast.success .icon { color: #38a169; }
+        .toast.error .icon { color: #e53e3e; }
+
+        /* Logout button animation */
+        .logout-btn {
+            background: linear-gradient(135deg, #e53e3e 0%, #c53030 100%);
+            color: white;
+            border: none;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: linear-gradient(135deg, #c53030 0%, #9b2c2c 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(229, 62, 62, 0.3);
+        }
+
+        .logout-btn:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 overflow-x-hidden">
+    
+    <!-- Toast Container -->
+    <div id="toastContainer"></div>
+
+    <!-- Desktop Sidebar -->
+    <div class="fixed left-0 top-0 bg-white text-gray-800 w-64 h-full flex-shrink-0 hidden md:flex flex-col sidebar-transition z-30 shadow-lg" id="sidebar">
+        <div class="p-4 border-b border-gray-200">
+            <div class="flex items-center justify-between">
+                <img src="/IMG/nohat_bg_removed_8c9aa728.png" alt="Prime Properties Logo" class="logo max-w-[180px]"> 
+                <button class="text-gray-600 hover:text-primary transition-colors flex-shrink-0" id="toggleSidebar">
+                    <i class="fas fa-chevron-left" id="toggleIcon"></i>
+                </button>
+            </div>
+        </div>
+        <nav class="flex-1 p-4 overflow-y-auto">
+            <ul class="space-y-2">
+                <li>
+                    <a href="../index.html"
+                        class="flex items-center space-x-3 p-3 rounded-lg hover:bg-primary hover:text-white text-gray-700 transition-colors group"
+                        title="Dashboard">
+                        <i class="fas fa-tachometer-alt min-w-[20px] flex-shrink-0"></i>
+                        <span class="sidebar-text">Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="../properties/property-management.html"
+                        class="flex items-center space-x-3 p-3 rounded-lg hover:bg-primary hover:text-white text-gray-700 transition-colors group"
+                        title="Property Management">
+                        <i class="fas fa-home min-w-[20px] flex-shrink-0"></i>
+                        <span class="sidebar-text">Property Management</span>
+                    </a>
+                </li>
+                
+                <li>
+                    <a href="../agents/agent-management.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-primary hover:text-white text-gray-700 transition-colors group" title="Agent Management">
+                        <i class="fas fa-user-tie min-w-[20px] flex-shrink-0"></i>
+                        <span class="sidebar-text">Agent Management</span>
+                    </a>
+                </li>
+                
+                <li>
+                    <a href="../enquiries/enquiry-management.html"
+                        class="flex items-center space-x-3 p-3 rounded-lg hover:bg-primary hover:text-white text-gray-700 transition-colors group"
+                        title="Enquiry Management">
+                        <i class="fas fa-envelope min-w-[20px] flex-shrink-0"></i>
+                        <span class="sidebar-text">Enquiry Management</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="../BannerManagement/BannerManagement.html"
+                        class="flex items-center space-x-3 p-3 rounded-lg bg-primary text-white font-medium transition-colors group"
+                        title="Banner Management">
+                        <i class="fas fa-images min-w-[20px] flex-shrink-0"></i>
+                        <span class="sidebar-text">Banner Management</span>
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Logout Section (Bottom of Sidebar) -->
+            <div class="mt-auto pt-6 border-t border-gray-200">
+                <button onclick="logout()" 
+                        class="logout-btn w-full flex items-center space-x-3 p-3 rounded-lg font-medium transition-all duration-300 group">
+                    <i class="fas fa-sign-out-alt min-w-[20px] flex-shrink-0"></i>
+                    <span class="sidebar-text">Logout</span>
+                </button>
+                <div class="mt-4 text-xs text-gray-500 text-center sidebar-text">
+                    <p>Logged in as: <span id="loggedInUser">Admin</span></p>
+                </div>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Mobile Sidebar Overlay -->
+    <div class="fixed inset-0 bg-black bg-opacity-50 z-40 md:hidden" id="sidebarOverlay" style="display: none;">
+        <div class="bg-white text-gray-800 w-64 h-full mobile-sidebar flex flex-col" id="mobileSidebarContent">
+            <div class="p-4 border-b border-gray-200 flex-shrink-0">
+                <div class="flex items-center justify-between">
+                    <img src="/IMG/nohat_bg_removed_8c9aa728.png" alt="Prime Properties Logo" class="logo max-w-[180px]"> 
+                    <button class="text-gray-600 hover:text-primary" id="closeMobileSidebar">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>          
+            <nav class="flex-1 p-4 overflow-y-auto">
+                <ul class="space-y-2">
+                    <li><a href="../index.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-primary hover:text-white text-gray-700 transition-colors group"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a></li>
+                    <li><a href="../properties/property-management.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-primary hover:text-white text-gray-700 transition-colors group"><i class="fas fa-home"></i><span>Property Management</span></a></li>
+                    <li><a href="../agents/agent-management.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-primary hover:text-white text-gray-700"><i class="fas fa-user-tie"></i><span>Agent Management</span></a></li>
+                    <li><a href="../enquiries/enquiry-management.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-primary hover:text-white text-gray-700"><i class="fas fa-envelope"></i><span>Enquiry Management</span></a></li>
+                    <li><a href="../BannerManagement/BannerManagement.html" class="flex items-center space-x-3 p-3 rounded-lg bg-primary text-white font-medium"><i class="fas fa-images"></i><span>Banner Management</span></a></li>
+                    
+                    <!-- Mobile Logout -->
+                    <li class="mt-6 pt-4 border-t border-gray-200">
+                        <button onclick="logout()" 
+                                class="logout-btn w-full flex items-center space-x-3 p-3 rounded-lg font-medium transition-all duration-300">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Logout</span>
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-1 ml-0 md:ml-64 main-content-shift" id="mainContent">
+        <!-- Top Navbar -->
+        <nav class="bg-white shadow-sm border-b px-6 py-4 sticky top-0 z-20">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <button class="md:hidden text-gray-600 hover:text-gray-800" id="mobileToggleSidebar">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                    <h1 class="text-2xl font-bold text-gray-800">Home Page Banner Management</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-sm text-gray-600 hidden md:block" id="userRoleDisplay">Admin Panel</span>
+                    <div class="relative group">
+                        <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center cursor-pointer hover:bg-secondary transition-colors">
+                            <i class="fas fa-user text-white text-lg"></i>
+                        </div>
+                        <!-- Quick User Menu Dropdown -->
+                        <div class="hidden group-hover:block absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-30">
+                            <div class="p-3 border-b border-gray-100">
+                                <p class="font-medium text-gray-800">Admin User</p>
+                                <p class="text-xs text-gray-500">kunashmedia@gmail.com</p>
+                            </div>
+                            <button onclick="logout()" 
+                                    class="w-full text-left px-4 py-2 text-red-600 hover:bg-red-50 flex items-center space-x-2">
+                                <i class="fas fa-sign-out-alt"></i>
+                                <span>Logout</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <div class="p-6">
+            <!-- Add New Banner Button -->
+            <div class="mb-6 flex justify-between items-center">
+                <button id="addBannerBtn"
+                    class="bg-primary text-white px-6 py-2 rounded-lg hover:bg-secondary transition-colors flex items-center space-x-2">
+                    <i class="fas fa-plus"></i>
+                    <span>Add New Banner</span>
+                </button>
+            </div>
+
+            <!-- Banners List -->
+            <div class="bg-white rounded-lg shadow-sm overflow-x-auto">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-800">All Home Page Banners</h3>
+                </div>
+                <div class="p-6">
+                    <div id="bannersTableContainer">
+                        <table id="bannersTable" class="w-full hidden">
+                            <thead class="bg-gray-50 border-b border-gray-200">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Banner Position</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Preview</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bannersTableBody" class="bg-white divide-y divide-gray-200">
+                                <!-- Table rows will be inserted here -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="emptyState" class="text-center py-12 hidden">
+                        <i class="fas fa-images text-gray-300 text-6xl mb-4"></i>
+                        <p class="text-gray-500 text-lg">No banners yet</p>
+                        <p class="text-gray-400 text-sm">Click "Add New Banner" to create your first banner</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Banner Modal - SIMPLIFIED -->
+    <div id="bannerModal" class="modal">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-2xl mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center sticky top-0 bg-white z-10">
+                <h3 class="text-xl font-semibold text-gray-800" id="modalTitle">Add New Banner</h3>
+                <button id="closeModalBtn" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <form id="bannerForm" class="p-6 space-y-6">
+                <input type="hidden" id="bannerId" name="bannerId">
+
+                <!-- Banner Position (Simplified) -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Banner Position *</label>
+                    <select id="bannerType" name="bannerType" required
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                        <option value="">Select where to display</option>
+                        <option value="SIDE">Top Cards Section (4 Cards)</option>
+                        <option value="MAIN">Main Banner (Large Banner)</option>
+                        <option value="BOTTOM">Second Banner (Bottom Banner)</option>
+                    </select>
+                </div>
+
+                <!-- Banner Slides (Multiple Images) - ONLY for Top Cards -->
+                <div id="slidesSection">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Banner Images (Upload up to 4 images)</label>
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center hover:border-primary transition-colors cursor-pointer"
+                        id="slidesUploadArea">
+                        <input type="file" id="bannerFileSlides" name="bannerFileSlides" multiple accept="image/*"
+                            class="hidden">
+                        <i class="fas fa-cloud-upload-alt text-gray-400 text-3xl mb-2"></i>
+                        <p class="text-gray-600">Click to upload images or drag and drop</p>
+                        <p class="text-gray-400 text-sm">PNG, JPG up to 5MB each</p>
+                    </div>
+                    <div id="slidesPreview" class="mt-4 flex flex-wrap gap-4"></div>
+                </div>
+
+                <!-- Single Banner Image - For MAIN and BOTTOM -->
+                <div id="singleImageSection" class="hidden">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Banner Image</label>
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center hover:border-primary transition-colors cursor-pointer"
+                        id="singleImageUploadArea">
+                        <input type="file" id="bannerFileTwo" name="bannerFileTwo" accept="image/*" class="hidden">
+                        <i class="fas fa-cloud-upload-alt text-gray-400 text-3xl mb-2"></i>
+                        <p class="text-gray-600">Click to upload banner image</p>
+                        <p class="text-gray-400 text-sm">PNG, JPG up to 5MB</p>
+                    </div>
+                    <div id="singleImagePreview" class="mt-4"></div>
+                </div>
+
+                <!-- Active Status -->
+                <div class="flex items-center">
+                    <input type="checkbox" id="isActive" name="isActive" checked
+                        class="w-4 h-4 text-primary rounded focus:ring-primary">
+                    <label for="isActive" class="ml-2 text-sm font-medium text-gray-700">Active (Show on homepage)</label>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="flex justify-end space-x-3 pt-4 border-t border-gray-200">
+                    <button type="button" id="cancelBtn"
+                        class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                        class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-secondary transition-colors">
+                        Save Banner
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Login check at the beginning
+        (function checkLogin() {
+            const isLoggedIn = localStorage.getItem('adminLoggedIn') === 'true' || 
+                               sessionStorage.getItem('adminLoggedIn') === 'true';
+            
+            if (!isLoggedIn) {
+                // Redirect to login page if not authenticated
+                window.location.href = 'admin-login.html'; // Adjust path as needed
+            }
+        })();   
+
+        // Logout function
+        function logout() {
+            // Show confirmation
+            if (confirm('Are you sure you want to logout?')) {
+                // Clear all login data
+                localStorage.removeItem('adminLoggedIn');
+                localStorage.removeItem('adminEmail');
+                sessionStorage.removeItem('adminLoggedIn');
+                
+                // Show toast notification
+                showToast('Logout successful! Redirecting to login...', 'success');
+                
+                // Redirect to login page after delay
+                setTimeout(() => {
+                    window.location.href = 'login.html'; // Adjust path as needed
+                }, 1500);
+            }
+        }
+
+        // Toast notification function
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-green-500',
+                error: 'bg-red-500'
+            };
+            
+            toast.className = `toast ${colors[type] || colors.success} text-white`;
+            toast.innerHTML = `
+                <div class="flex items-center">
+                    <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'} mr-3"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            container.appendChild(toast);
+            
+            // Show toast
+            setTimeout(() => toast.classList.add('show'), 10);
+            
+            // Hide and remove toast after 3 seconds
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // Base URL for the backend API
+            const BASE_URL = 'http://localhost:8082/api/banners';
+
+            // Sidebar functionality (keep your existing sidebar code)
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            const toggleSidebar = document.getElementById('toggleSidebar');
+            const toggleIcon = document.getElementById('toggleIcon');
+            let isCollapsed = false;
+
+            if (toggleSidebar) {
+                toggleSidebar.addEventListener('click', () => {
+                    isCollapsed = !isCollapsed;
+
+                    if (isCollapsed) {
+                        sidebar.classList.add('sidebar-collapsed');
+                        if (window.innerWidth >= 768) {
+                            mainContent.style.marginLeft = '80px';
+                        }
+                        toggleIcon.classList.remove('fa-chevron-left');
+                        toggleIcon.classList.add('fa-chevron-right');
+                    } else {
+                        sidebar.classList.remove('sidebar-collapsed');
+                        if (window.innerWidth >= 768) {
+                            mainContent.style.marginLeft = '256px';
+                        }
+                        toggleIcon.classList.remove('fa-chevron-right');
+                        toggleIcon.classList.add('fa-chevron-left');
+                    }
+                });
+            }
+
+            // Mobile sidebar functionality
+            const mobileToggle = document.getElementById('mobileToggleSidebar');
+            const closeMobileSidebar = document.getElementById('closeMobileSidebar');
+            const sidebarOverlay = document.getElementById('sidebarOverlay');
+            const mobileSidebar = document.querySelector('.mobile-sidebar');
+
+            if (mobileToggle) {
+                mobileToggle.addEventListener('click', () => {
+                    sidebarOverlay.style.display = 'block';
+                    setTimeout(() => mobileSidebar.classList.add('open'), 10);
+                });
+            }
+
+            if (closeMobileSidebar) {
+                closeMobileSidebar.addEventListener('click', () => {
+                    mobileSidebar.classList.remove('open');
+                    setTimeout(() => sidebarOverlay.style.display = 'none', 300);
+                });
+            }
+
+            if (sidebarOverlay) {
+                sidebarOverlay.addEventListener('click', (e) => {
+                    if (e.target === sidebarOverlay) {
+                        mobileSidebar.classList.remove('open');
+                        setTimeout(() => sidebarOverlay.style.display = 'none', 300);
+                    }
+                });
+            }
+
+            // ============ SIMPLIFIED BANNER MANAGEMENT ============
+            let editingBannerId = null;
+            let slideFiles = [];
+            let singleImageFile = null;
+
+            const modal = document.getElementById('bannerModal');
+            const addBannerBtn = document.getElementById('addBannerBtn');
+            const closeModalBtn = document.getElementById('closeModalBtn');
+            const cancelBtn = document.getElementById('cancelBtn');
+            const bannerForm = document.getElementById('bannerForm');
+            const emptyState = document.getElementById('emptyState');
+            const bannersTable = document.getElementById('bannersTable');
+            const bannersTableBody = document.getElementById('bannersTableBody');
+
+            // Banner type selector to show/hide sections
+            const bannerTypeSelect = document.getElementById('bannerType');
+            const slidesSection = document.getElementById('slidesSection');
+            const singleImageSection = document.getElementById('singleImageSection');
+            const slidesUploadArea = document.getElementById('slidesUploadArea');
+            const singleImageUploadArea = document.getElementById('singleImageUploadArea');
+            const bannerFileSlidesInput = document.getElementById('bannerFileSlides');
+            const bannerFileTwoInput = document.getElementById('bannerFileTwo');
+
+            // Show/hide sections based on banner type
+            bannerTypeSelect.addEventListener('change', function() {
+                if (this.value === 'SIDE') {
+                    // Top Cards - multiple images
+                    slidesSection.classList.remove('hidden');
+                    singleImageSection.classList.add('hidden');
+                } else {
+                    // MAIN or BOTTOM - single image
+                    slidesSection.classList.add('hidden');
+                    singleImageSection.classList.remove('hidden');
+                }
+            });
+
+            // Upload area click handlers
+            slidesUploadArea.addEventListener('click', () => bannerFileSlidesInput.click());
+            singleImageUploadArea.addEventListener('click', () => bannerFileTwoInput.click());
+
+            // File input change handlers
+            bannerFileSlidesInput.addEventListener('change', handleSlidesUpload);
+            bannerFileTwoInput.addEventListener('change', handleSingleImageUpload);
+
+function handleSlidesUpload(e) {
+    const files = Array.from(e.target.files);
+    
+    if (files.length === 0) return;
+    
+    let validFilesCount = 0;
+    const totalFiles = files.length;
+    
+    files.forEach(file => {
+        if (!file.type.startsWith('image/')) {
+            alert('Please upload only image files');
+            validFilesCount++;
+            if (validFilesCount === totalFiles) displaySlidesPreview();
+            return;
+        }
+        
+        if (file.size > 5 * 1024 * 1024) {
+            alert('File size should not exceed 5MB');
+            validFilesCount++;
+            if (validFilesCount === totalFiles) displaySlidesPreview();
+            return;
+        }
+        
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            // CHECK: Add a unique ID to each file for better tracking
+            const fileData = {
+                id: Date.now() + Math.random(),
+                name: file.name,
+                file: file,
+                data: event.target.result
+            };
+            
+            slideFiles.push(fileData);
+            validFilesCount++;
+            
+            // Display preview only after ALL files are processed
+            if (validFilesCount === totalFiles) {
+                console.log('All files processed. Total slideFiles:', slideFiles.length);
+                displaySlidesPreview();
+            }
+        };
+        
+        reader.onerror = () => {
+            alert(`Failed to read file: ${file.name}`);
+            validFilesCount++;
+            if (validFilesCount === totalFiles) displaySlidesPreview();
+        };
+        
+        reader.readAsDataURL(file);
+    });
+}
+
+            function handleSingleImageUpload(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                if (!file.type.startsWith('image/')) {
+                    alert('Please upload only image files');
+                    return;
+                }
+
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('File size should not exceed 5MB');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    singleImageFile = {
+                        name: file.name,
+                        file: file,
+                        data: event.target.result
+                    };
+                    displaySingleImagePreview();
+                };
+                reader.readAsDataURL(file);
+            }
+
+function displaySlidesPreview() {
+    const previewContainer = document.getElementById('slidesPreview');
+    
+    console.log('Displaying previews. slideFiles count:', slideFiles.length);
+    
+    if (!previewContainer) {
+        console.error('slidesPreview element not found!');
+        return;
+    }
+    
+    // Clear container
+    previewContainer.innerHTML = '';
+    
+    if (slideFiles.length === 0) {
+        previewContainer.innerHTML = `
+            <div class="text-gray-400 text-sm italic w-full text-center py-4">
+                No images uploaded yet
+            </div>
+        `;
+        return;
+    }
+    
+    // Create preview cards
+    slideFiles.forEach((file, index) => {
+        const slideDiv = document.createElement('div');
+        slideDiv.className = 'relative group';
+        slideDiv.innerHTML = `
+            <div class="relative overflow-hidden rounded-lg border border-gray-300 w-32 h-20">
+                <img src="${file.data}" 
+                     alt="${file.name}" 
+                     class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110">
+                <div class="absolute top-1 right-1 bg-red-500 text-white rounded-full w-6 h-6 
+                            flex items-center justify-center cursor-pointer opacity-0 
+                            group-hover:opacity-100 transition-opacity"
+                     onclick="removeSlide(${index})">
+                    <i class="fas fa-times text-xs"></i>
+                </div>
+            </div>
+            <div class="mt-1 text-xs text-gray-600 truncate w-32">${file.name}</div>
+        `;
+        previewContainer.appendChild(slideDiv);
+    });
+    
+    // Show file count
+    const countDiv = document.createElement('div');
+    countDiv.className = 'w-full text-center mt-2';
+    countDiv.innerHTML = `
+        <span class="inline-block bg-blue-100 text-blue-800 text-xs px-3 py-1 rounded-full">
+            <i class="fas fa-image mr-1"></i>
+            ${slideFiles.length} image(s) uploaded
+        </span>
+    `;
+    previewContainer.appendChild(countDiv);
+}
+
+            function displaySingleImagePreview() {
+                const previewContainer = document.getElementById('singleImagePreview');
+                previewContainer.innerHTML = `
+                    <div class="slide-preview">
+                        <img src="${singleImageFile.data}" alt="${singleImageFile.name}" class="w-64 h-40 object-cover">
+                        <div class="slide-remove-btn" onclick="removeSingleImage()">
+                            <i class="fas fa-times"></i>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Global functions for removing files
+            window.removeSlide = function (index) {
+                slideFiles.splice(index, 1);
+                displaySlidesPreview();
+            };
+
+            window.removeSingleImage = function () {
+                singleImageFile = null;
+                document.getElementById('singleImagePreview').innerHTML = '';
+                bannerFileTwoInput.value = '';
+            };
+
+            // Modal controls
+            addBannerBtn.addEventListener('click', openAddModal);
+            closeModalBtn.addEventListener('click', closeModal);
+            cancelBtn.addEventListener('click', closeModal);
+
+            // Close modal when clicking outside
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    closeModal();
+                }
+            });
+
+            function openAddModal() {
+                editingBannerId = null;
+                document.getElementById('modalTitle').textContent = 'Add New Banner';
+                document.getElementById('bannerId').value = '';
+                bannerForm.reset();
+                resetFileInputs();
+                slidesSection.classList.remove('hidden');
+                singleImageSection.classList.add('hidden');
+                modal.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+
+            async function openEditModal(bannerId) {
+                try {
+                    const response = await fetch(`${BASE_URL}/get-Banner-By-Id/${bannerId}`);
+                    if (!response.ok) throw new Error('Failed to fetch banner');
+                    
+                    const banner = await response.json();
+                    editingBannerId = banner.id;
+                    document.getElementById('modalTitle').textContent = 'Edit Banner';
+                    document.getElementById('bannerId').value = banner.id;
+                    
+                    // Set banner type
+                    document.getElementById('bannerType').value = banner.bannerType || '';
+                    
+                    // Show/hide sections based on type
+                    if (banner.bannerType === 'SIDE') {
+                        slidesSection.classList.remove('hidden');
+                        singleImageSection.classList.add('hidden');
+                        
+                        // Load slides
+                        slideFiles = [];
+                        if (banner.bannerFileSlides && banner.bannerFileSlides.length > 0) {
+                            for (let i = 0; i < banner.bannerFileSlides.length; i++) {
+                                const slideUrl = `${BASE_URL}/get-Banner-Slide-Image/${banner.id}/slides/${i}`;
+                                slideFiles.push({
+                                    name: `Slide ${i + 1}`,
+                                    data: slideUrl,
+                                    isExisting: true
+                                });
+                            }
+                            displaySlidesPreview();
+                        }
+                    } else {
+                        slidesSection.classList.add('hidden');
+                        singleImageSection.classList.remove('hidden');
+                        
+                        // Load single image
+                        let imageUrl = '';
+                        if (banner.bannerFileTwo) {
+                            imageUrl = `${BASE_URL}/get-Banner-File-Two-Image/${banner.id}/filetwo`;
+                        } else if (banner.bannerFileThree) {
+                            imageUrl = `${BASE_URL}/get-Banner-File-Three-Image/${banner.id}/filethree`;
+                        } else if (banner.bannerFileFour) {
+                            imageUrl = `${BASE_URL}/get-Banner-File-Four-Image/${banner.id}/filefour`;
+                        }
+                        
+                        if (imageUrl) {
+                            singleImageFile = { 
+                                name: 'Banner Image', 
+                                data: imageUrl, 
+                                isExisting: true 
+                            };
+                            displaySingleImagePreview();
+                        }
+                    }
+                    
+                    // Set active status
+                    document.getElementById('isActive').checked = banner.isActive !== false;
+
+                    modal.classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                } catch (error) {
+                    console.error('Error fetching banner:', error);
+                    alert('Failed to load banner for editing: ' + error.message);
+                }
+            }
+
+            function closeModal() {
+                modal.classList.remove('active');
+                bannerForm.reset();
+                resetFileInputs();
+                editingBannerId = null;
+                document.body.style.overflow = '';
+            }
+
+            function resetFileInputs() {
+                slideFiles = [];
+                singleImageFile = null;
+                document.getElementById('slidesPreview').innerHTML = '';
+                document.getElementById('singleImagePreview').innerHTML = '';
+                bannerFileSlidesInput.value = '';
+                bannerFileTwoInput.value = '';
+            }
+
+            // Form submission
+            bannerForm.addEventListener('submit', async function (e) {
+                e.preventDefault();
+
+                const bannerType = document.getElementById('bannerType').value;
+                const isActive = document.getElementById('isActive').checked;
+
+                if (!bannerType) {
+                    alert('Please select a banner position');
+                    return;
+                }
+
+                // For SIDE (Top Cards), we need at least 1 image
+                if (bannerType === 'SIDE' && slideFiles.length === 0) {
+                    alert('Please upload at least one image for the top cards');
+                    return;
+                }
+
+                // For MAIN/BOTTOM, we need a single image
+                if (bannerType !== 'SIDE' && !singleImageFile) {
+                    alert('Please upload a banner image');
+                    return;
+                }
+
+                const formData = new FormData();
+                formData.append('pageName', 'home'); // Always home page
+                formData.append('bannerType', bannerType);
+                formData.append('isActive', isActive.toString());
+
+                // Add images based on type
+                if (bannerType === 'SIDE') {
+                    // Multiple slides for top cards
+                    slideFiles.forEach(file => {
+                        if (file.file && !file.isExisting) {
+                            formData.append('bannerFileSlides', file.file, file.name);
+                        }
+                    });
+                } else {
+                    // Single image for main/bottom banner
+                    if (singleImageFile && singleImageFile.file && !singleImageFile.isExisting) {
+                        // Store in bannerFileTwo for simplicity
+                        formData.append('bannerFileTwo', singleImageFile.file, singleImageFile.name);
+                    }
+                }
+
+                // Show loading state
+                const submitBtn = bannerForm.querySelector('button[type="submit"]');
+                const originalText = submitBtn.innerHTML;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+                submitBtn.disabled = true;
+
+                try {
+                    let response;
+                    const url = editingBannerId ? 
+                        `${BASE_URL}/update-Banner/${editingBannerId}` : 
+                        `${BASE_URL}`;
+
+                    response = await fetch(url, {
+                        method: editingBannerId ? 'PUT' : 'POST',
+                        body: formData
+                    });
+
+                    if (!response.ok) {
+                        const errorText = await response.text();
+                        throw new Error(`Failed to save banner: ${errorText}`);
+                    }
+
+                    const result = await response.json();
+                    console.log('Banner saved:', result);
+                    
+                    closeModal();
+                    await displayBanners();
+                    alert(`Banner ${editingBannerId ? 'updated' : 'created'} successfully!`);
+                } catch (error) {
+                    console.error(`Error saving banner:`, error);
+                    alert(`Failed to save banner: ${error.message}`);
+                } finally {
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                }
+            });
+
+            // Display banners
+            async function displayBanners() {
+                try {
+                    const response = await fetch(`${BASE_URL}/get-All-Banners`);
+                    if (!response.ok) throw new Error('Failed to fetch banners');
+                    
+                    const banners = await response.json();
+                    
+                    // Filter for home page banners only
+                    const homeBanners = banners.filter(banner => 
+                        banner.pageName === 'home' || !banner.pageName
+                    );
+
+                    if (!homeBanners || homeBanners.length === 0) {
+                        bannersTable.classList.add('hidden');
+                        emptyState.classList.remove('hidden');
+                        return;
+                    }
+
+                    emptyState.classList.add('hidden');
+                    bannersTable.classList.remove('hidden');
+                    bannersTableBody.innerHTML = '';
+
+                    homeBanners.forEach(banner => {
+                        const row = document.createElement('tr');
+                        row.className = 'hover:bg-gray-50';
+                        
+                        // Get position name
+                        let positionName = 'Unknown';
+                        let previewHtml = '<span class="text-gray-400 text-sm">No image</span>';
+                        
+                        switch(banner.bannerType) {
+                            case 'SIDE':
+                                positionName = 'Top Cards (4 Cards)';
+                                if (banner.bannerFileSlides && banner.bannerFileSlides.length > 0) {
+                                    previewHtml = `
+                                        <div class="flex items-center space-x-2">
+                                            <img src="${BASE_URL}/get-Banner-Slide-Image/${banner.id}/slides/0" 
+                                                 class="w-16 h-12 object-cover rounded" alt="Card 1">
+                                            <span class="text-xs text-gray-600">${banner.bannerFileSlides.length} images</span>
+                                        </div>
+                                    `;
+                                }
+                                break;
+                            case 'MAIN':
+                                positionName = 'Main Banner';
+                                previewHtml = `<img src="${BASE_URL}/get-Banner-File-Two-Image/${banner.id}/filetwo" 
+                                                   class="w-24 h-16 object-cover rounded" alt="Main Banner">`;
+                                break;
+                            case 'BOTTOM':
+                                positionName = 'Second Banner (Bottom)';
+                                previewHtml = `<img src="${BASE_URL}/get-Banner-File-Two-Image/${banner.id}/filetwo" 
+                                                   class="w-24 h-16 object-cover rounded" alt="Bottom Banner">`;
+                                break;
+                        }
+
+                        row.innerHTML = `
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm font-medium text-gray-900">${positionName}</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                ${previewHtml}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${banner.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                                    ${banner.isActive ? 'Active' : 'Inactive'}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                <div class="flex space-x-2">
+                                    <button onclick="editBanner('${banner.id}')" class="text-blue-600 hover:text-blue-900 transition-colors" title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button onclick="deleteBanner('${banner.id}')" class="text-red-600 hover:text-red-900 transition-colors" title="Delete">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        `;
+                        bannersTableBody.appendChild(row);
+                    });
+                } catch (error) {
+                    console.error('Error displaying banners:', error);
+                    bannersTable.classList.add('hidden');
+                    emptyState.classList.remove('hidden');
+                    emptyState.innerHTML = `
+                        <i class="fas fa-exclamation-triangle text-red-300 text-6xl mb-4"></i>
+                        <p class="text-red-500 text-lg">Error loading banners</p>
+                    `;
+                }
+            }
+
+            // Global functions for table actions
+            window.editBanner = function (bannerId) {
+                openEditModal(bannerId);
+            };
+
+            window.deleteBanner = async function (bannerId) {
+                if (!confirm('Are you sure you want to delete this banner?')) {
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`${BASE_URL}/delete-Banner/${bannerId}`, {
+                        method: 'DELETE'
+                    });
+
+                    if (!response.ok) throw new Error('Failed to delete banner');
+                    
+                    alert('Banner deleted successfully!');
+                    await displayBanners();
+                } catch (error) {
+                    console.error('Error deleting banner:', error);
+                    alert('Failed to delete banner');
+                }
+            };
+
+            // Initialize the page
+            displayBanners();
+        });
+    </script>
+</body>
+</html>

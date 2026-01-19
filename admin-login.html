@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prime Properties | Authentication</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        .auth-container {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-input:focus {
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        .tab-btn {
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            color: #667eea;
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 3px 3px 0 0;
+        }
+
+        .form-section {
+            display: none;
+        }
+
+        .form-section.active {
+            display: block;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #fff;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transform: translateX(120%);
+            transition: transform 0.3s ease-in-out;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            max-width: 350px;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success { border-left: 4px solid #38a169; }
+        .toast.error { border-left: 4px solid #e53e3e; }
+
+        .toast .icon { margin-right: 10px; font-size: 20px; }
+        .toast.success .icon { color: #38a169; }
+        .toast.error .icon { color: #e53e3e; }
+
+        .loader {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Toast Container -->
+    <div id="toastContainer"></div>
+
+    <!-- Main Auth Container -->
+    <div class="auth-container w-full max-w-md mx-4">
+        <div class="bg-white rounded-2xl shadow-2xl overflow-hidden">
+            <!-- Header -->
+            <div class="bg-gradient-to-r from-purple-600 to-indigo-600 p-6 text-center">
+                <div class="h-16 w-16 bg-white rounded-full flex items-center justify-center mx-auto mb-3">
+                    <i class="fas fa-building text-purple-600 text-2xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-white">Prime Properties</h1>
+                <p class="text-purple-100 text-sm mt-2">Admin Dashboard Access</p>
+            </div>
+
+            <!-- Tab Navigation -->
+            <div class="flex border-b border-gray-200">
+                <button class="tab-btn active flex-1 py-4 font-semibold text-gray-600 hover:text-purple-600 transition-colors" onclick="switchTab('login')">
+                    Admin Login
+                </button>
+                <button class="tab-btn flex-1 py-4 font-semibold text-gray-600 hover:text-purple-600 transition-colors" onclick="switchTab('signup')">
+                    Register
+                </button>
+            </div>
+
+            <!-- Forms Container -->
+            <div class="p-8">
+                <!-- Login Form -->
+                <div id="loginForm" class="form-section active">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-2">Admin Login</h3>
+                    <p class="text-gray-600 mb-6">Access the banner management dashboard</p>
+
+                    <form onsubmit="handleLogin(event)" class="space-y-5">
+                        <!-- Email -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-envelope mr-2 text-purple-600"></i>Email Address
+                            </label>
+                            <input type="email" 
+                                   id="loginEmail" 
+                                   required
+                                   value="kunashmedia@gmail.com"
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg form-input focus:outline-none focus:border-purple-600 transition-colors"
+                                   placeholder="Enter admin email">
+                        </div>
+
+                        <!-- Password -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-lock mr-2 text-purple-600"></i>Password
+                            </label>
+                            <div class="relative">
+                                <input type="password" 
+                                       id="loginPassword" 
+                                       required
+                                       value="123456"
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg form-input focus:outline-none focus:border-purple-600 transition-colors pr-10"
+                                       placeholder="Enter admin password">
+                                <button type="button" 
+                                        onclick="togglePassword('loginPassword', 'loginToggleIcon')"
+                                        class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                                    <i class="fas fa-eye" id="loginToggleIcon"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Demo Credentials -->
+                        <!-- <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm">
+                            <p class="text-blue-800 font-medium mb-1">Demo Credentials:</p>
+                            <p class="text-blue-600">Email: kunashmedia@gmail.com</p>
+                            <p class="text-blue-600">Password: 123456</p>
+                        </div> -->
+
+                        <!-- Remember Me -->
+                        <div class="flex items-center justify-between">
+                            <label class="flex items-center">
+                                <input type="checkbox" 
+                                       id="rememberMe"
+                                       class="w-4 h-4 text-purple-600 rounded border-gray-300">
+                                <span class="ml-2 text-sm text-gray-600">Remember me</span>
+                            </label>
+                            <a href="#" onclick="showForgotPassword()" class="text-sm text-purple-600 hover:text-purple-800">Forgot password?</a>
+                        </div>
+
+                        <!-- Login Button -->
+                        <button type="submit" 
+                                id="loginButton"
+                                class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white py-3 px-4 rounded-lg font-semibold hover:opacity-90 transition-opacity flex items-center justify-center">
+                            <span id="loginText">Sign In</span>
+                            <div class="loader hidden ml-2" id="loginLoader"></div>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Signup Form -->
+                <div id="signupForm" class="form-section">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-2">Create Admin Account</h3>
+                    <p class="text-gray-600 mb-6">Register new admin user</p>
+
+                    <form onsubmit="handleSignup(event)" class="space-y-4">
+                        <!-- Full Name -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-user mr-2 text-purple-600"></i>Full Name
+                            </label>
+                            <input type="text" 
+                                   id="signupName" 
+                                   required
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg form-input focus:outline-none focus:border-purple-600 transition-colors"
+                                   placeholder="Enter your full name">
+                        </div>
+
+                        <!-- Email -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-envelope mr-2 text-purple-600"></i>Email Address
+                            </label>
+                            <input type="email" 
+                                   id="signupEmail" 
+                                   required
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg form-input focus:outline-none focus:border-purple-600 transition-colors"
+                                   placeholder="Enter your email">
+                        </div>
+
+                        <!-- Phone -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-phone mr-2 text-purple-600"></i>Phone Number
+                            </label>
+                            <input type="tel" 
+                                   id="signupPhone" 
+                                   required
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg form-input focus:outline-none focus:border-purple-600 transition-colors"
+                                   placeholder="Enter your phone number">
+                        </div>
+
+                        <!-- Password -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-lock mr-2 text-purple-600"></i>Password
+                            </label>
+                            <div class="relative">
+                                <input type="password" 
+                                       id="signupPassword" 
+                                       required
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg form-input focus:outline-none focus:border-purple-600 transition-colors pr-10"
+                                       placeholder="Create a password">
+                                <button type="button" 
+                                        onclick="togglePassword('signupPassword', 'signupToggleIcon')"
+                                        class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                                    <i class="fas fa-eye" id="signupToggleIcon"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Confirm Password -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-lock mr-2 text-purple-600"></i>Confirm Password
+                            </label>
+                            <div class="relative">
+                                <input type="password" 
+                                       id="signupConfirmPassword" 
+                                       required
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg form-input focus:outline-none focus:border-purple-600 transition-colors pr-10"
+                                       placeholder="Confirm your password">
+                                <button type="button" 
+                                        onclick="togglePassword('signupConfirmPassword', 'confirmToggleIcon')"
+                                        class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                                    <i class="fas fa-eye" id="confirmToggleIcon"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Admin Role Selection -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-user-tie mr-2 text-purple-600"></i>Admin Role
+                            </label>
+                            <select class="w-full px-4 py-3 border border-gray-300 rounded-lg form-input focus:outline-none focus:border-purple-600 transition-colors">
+                                <option value="admin">Administrator</option>
+                                <option value="editor">Content Editor</option>
+                                <option value="viewer">Viewer</option>
+                            </select>
+                        </div>
+
+                        <!-- Terms & Conditions -->
+                        <div>
+                            <label class="flex items-start">
+                                <input type="checkbox" required class="w-4 h-4 mt-1 text-purple-600 rounded border-gray-300">
+                                <span class="ml-2 text-sm text-gray-600">
+                                    I agree to the <a href="#" class="text-purple-600 hover:text-purple-800">Terms & Conditions</a> and <a href="#" class="text-purple-600 hover:text-purple-800">Privacy Policy</a>
+                                </span>
+                            </label>
+                        </div>
+
+                        <!-- Signup Button -->
+                        <button type="submit" 
+                                class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white py-3 px-4 rounded-lg font-semibold hover:opacity-90 transition-opacity">
+                            Create Admin Account
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="bg-gray-50 px-8 py-4 border-t border-gray-200 text-center">
+                <p class="text-xs text-gray-500">
+                    © 2024 Prime Properties. All rights reserved.<br>
+                    <span class="text-xs text-gray-400">Admin Portal v2.0</span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Forgot Password Modal -->
+    <div id="forgotPasswordModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl shadow-2xl p-6 w-full max-w-md mx-4">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-gray-800">Reset Password</h3>
+                <button onclick="hideForgotPassword()" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <p class="text-gray-600 mb-4">Enter your admin email address to receive a password reset link.</p>
+            <form id="forgotPasswordForm" onsubmit="handleForgotPassword(event)">
+                <div class="mb-4">
+                    <input type="email" 
+                           id="resetEmail" 
+                           required
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-purple-600"
+                           placeholder="Enter admin email">
+                </div>
+                <div class="flex space-x-3">
+                    <button type="button" 
+                            onclick="hideForgotPassword()" 
+                            class="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
+                        Cancel
+                    </button>
+                    <button type="submit" 
+                            class="flex-1 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700">
+                        Send Reset Link
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Default credentials
+        const DEFAULT_EMAIL = 'kunashmedia@gmail.com';
+        const DEFAULT_PASSWORD = '123456';
+
+        // Switch between login and signup tabs
+        function switchTab(tab) {
+            const loginForm = document.getElementById('loginForm');
+            const signupForm = document.getElementById('signupForm');
+            const tabs = document.querySelectorAll('.tab-btn');
+            
+            tabs.forEach(t => t.classList.remove('active'));
+            
+            if (tab === 'login') {
+                loginForm.classList.add('active');
+                signupForm.classList.remove('active');
+                tabs[0].classList.add('active');
+            } else {
+                signupForm.classList.add('active');
+                loginForm.classList.remove('active');
+                tabs[1].classList.add('active');
+            }
+        }
+
+        // Toggle password visibility
+        function togglePassword(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        // Show toast notification
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            const icons = {
+                success: 'fa-check-circle',
+                error: 'fa-exclamation-circle'
+            };
+            
+            toast.innerHTML = `
+                <div class="icon">
+                    <i class="fas ${icons[type]}"></i>
+                </div>
+                <div>
+                    <p class="text-gray-800">${message}</p>
+                </div>
+            `;
+            
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.add('show'), 10);
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // Show/hide forgot password modal
+        function showForgotPassword() {
+            document.getElementById('forgotPasswordModal').classList.remove('hidden');
+        }
+
+        function hideForgotPassword() {
+            document.getElementById('forgotPasswordModal').classList.add('hidden');
+            document.getElementById('resetEmail').value = '';
+        }
+
+        // Handle forgot password
+        function handleForgotPassword(event) {
+            event.preventDefault();
+            const email = document.getElementById('resetEmail').value.trim();
+            
+            if (email) {
+                showToast(`Password reset link sent to ${email}`, 'success');
+                hideForgotPassword();
+            } else {
+                showToast('Please enter your email address', 'error');
+            }
+        }
+
+        // Handle login
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const rememberMe = document.getElementById('rememberMe').checked;
+            const loginButton = document.getElementById('loginButton');
+            const loginText = document.getElementById('loginText');
+            const loginLoader = document.getElementById('loginLoader');
+            
+            // Show loading state
+            loginButton.disabled = true;
+            loginText.textContent = 'Authenticating...';
+            loginLoader.classList.remove('hidden');
+            
+            // Simulate API delay
+            setTimeout(() => {
+                if (email === DEFAULT_EMAIL && password === DEFAULT_PASSWORD) {
+                    // Store login state
+                    if (rememberMe) {
+                        localStorage.setItem('adminLoggedIn', 'true');
+                        localStorage.setItem('adminEmail', email);
+                    } else {
+                        sessionStorage.setItem('adminLoggedIn', 'true');
+                    }
+                    
+                    showToast('Login successful! Redirecting to Banner Management...', 'success');
+                    
+                    // Redirect to admin-banner.html
+                    setTimeout(() => {
+                        window.location.href = 'admin-banner.html';
+                    }, 1500);
+                } else {
+                    // Reset button state
+                    loginButton.disabled = false;
+                    loginText.textContent = 'Sign In';
+                    loginLoader.classList.add('hidden');
+                    
+                    showToast('Invalid email or password', 'error');
+                    event.target.classList.add('shake');
+                    setTimeout(() => event.target.classList.remove('shake'), 500);
+                    document.getElementById('loginPassword').value = '';
+                    document.getElementById('loginPassword').focus();
+                }
+            }, 1500);
+        }
+
+        // Handle signup
+        function handleSignup(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('signupName').value.trim();
+            const email = document.getElementById('signupEmail').value.trim();
+            const phone = document.getElementById('signupPhone').value.trim();
+            const password = document.getElementById('signupPassword').value;
+            const confirmPassword = document.getElementById('signupConfirmPassword').value;
+            
+            // Validate password match
+            if (password !== confirmPassword) {
+                showToast('Passwords do not match', 'error');
+                return;
+            }
+            
+            // Validate password length
+            if (password.length < 6) {
+                showToast('Password must be at least 6 characters', 'error');
+                return;
+            }
+            
+            // Validate phone
+            if (!/^\d{10}$/.test(phone.replace(/\D/g, ''))) {
+                showToast('Please enter a valid 10-digit phone number', 'error');
+                return;
+            }
+            
+            // Simulate successful signup
+            showToast(`Admin account created for ${name}!`, 'success');
+            
+            setTimeout(() => {
+                // Switch to login tab and pre-fill email
+                switchTab('login');
+                document.getElementById('loginEmail').value = email;
+                document.getElementById('loginPassword').focus();
+            }, 1500);
+        }
+
+        // Check if already logged in
+        function checkLoginStatus() {
+            const isLoggedIn = localStorage.getItem('adminLoggedIn') === 'true' || 
+                              sessionStorage.getItem('adminLoggedIn') === 'true';
+            
+            if (isLoggedIn) {
+                // If already logged in, redirect directly to banner management
+                showToast('Welcome back! Redirecting...', 'success');
+                setTimeout(() => {
+                    window.location.href = 'admin-banner.html';
+                }, 1000);
+            }
+        }
+
+        // Auto-focus on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            checkLoginStatus();
+            document.getElementById('loginEmail').focus();
+            
+            // Check for remembered email
+            const rememberedEmail = localStorage.getItem('adminEmail');
+            if (rememberedEmail) {
+                document.getElementById('loginEmail').value = rememberedEmail;
+                document.getElementById('rememberMe').checked = true;
+            }
+            
+            // Enter key support
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    const activeForm = document.querySelector('.form-section.active');
+                    if (activeForm.id === 'loginForm' && !document.getElementById('loginButton').disabled) {
+                        document.querySelector('#loginForm form').dispatchEvent(new Event('submit'));
+                    } else if (activeForm.id === 'signupForm') {
+                        document.querySelector('#signupForm form').dispatchEvent(new Event('submit'));
+                    }
+                }
+                
+                // Escape key closes modal
+                if (e.key === 'Escape' && !document.getElementById('forgotPasswordModal').classList.contains('hidden')) {
+                    hideForgotPassword();
+                }
+            });
+        });
+
+        // Add protection to prevent going back to login after logout
+        window.addEventListener('pageshow', function(event) {
+            if (event.persisted) {
+                checkLoginStatus();
+            }
+        });
+    </script>
+</body>
+</html>

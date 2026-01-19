@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prime Properties | Find Your Dream Home</title>
+   
+    <!-- Optional: Favicon Logo for Browser Tab -->
+    <link rel="icon" type="image/png" href="/IMG/LOGO_1-removebg-preview.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1a365d',  // Changed to blue shade
+                        secondary: '#2d3748', // Changed to gray shade
+                        light: '#f7fafc',
+                        dark: '#2d3748'
+                    },
+                    boxShadow: {
+                        'nav': '0 2px 5px rgba(0, 0, 0, 0.05)',
+                        'main-nav': '0 2px 15px rgba(0, 0, 0, 0.05)',
+                        'dropdown': '0 15px 30px rgba(0,0,0,0.12)',
+                        'card': '0 4px 10px rgba(0,0,0,0.1)',
+                        'btn': '0 4px 15px rgba(37, 99, 235, 0.3)'
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+        .delay-1 { animation-delay: 0.5s; }
+        .delay-2 { animation-delay: 1s; }
+        .delay-3 { animation-delay: 1.5s; }
+        .delay-4 { animation-delay: 2s; }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .fade-in-up {
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+        
+        /* Custom CSS for dynamic cards */
+        .dynamic-card {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .dynamic-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .dynamic-card img, 
+        .dynamic-card video {
+            transition: transform 0.5s ease;
+        }
+        
+        .dynamic-card:hover img,
+        .dynamic-card:hover video {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body class="bg-white">
+   
+<!-- First Navbar (Top) -->
+<nav class="sticky top-0 z-50 flex items-center justify-between px-3 py-2 md:px-8 md:py-6 text-white bg-primary">
+    <div class="flex items-center">
+        <span class="text-xs sm:text-sm md:text-base">Find Your Dream Home with Prime Properties</span>
+        <div class="flex flex-col items-center ml-2">
+          <!-- <div class="relative h-3.5 w-3.5 sm:h-4 sm:w-4 border border-green-600 rounded-sm flex items-center justify-center bg-white"> -->
+            <!-- <div class="h-1.5 w-1.5 sm:h-2 sm:w-2 bg-green-600 rounded-full"></div> -->
+          </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Second Navbar (Main) -->
+<nav class="sticky top-8 sm:top-14 md:top-16 z-40 lg:px-8 bg-white shadow-lg border-b border-gray-100">
+    <div class="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8">
+        <div class="flex justify-between items-center h-16 sm:h-20 md:h-24">
+           
+            <!-- Logo -->
+            <div class="flex-shrink-0">
+                <img src="assets/Media (2).jpg" alt="Prime Properties Logo" class="h-10 w-12 sm:h-12 sm:w-14 md:h-16 md:w-18 transition-transform duration-300 hover:scale-105">
+            </div>
+            
+            <!-- Desktop Navigation -->
+            <div class="hidden lg:flex items-center space-x-2">
+                <a th:href="@{/}" class="px-3 py-2 text-base font-medium text-black hover:text-primary hover:bg-gray-50 rounded-lg transition-all duration-200">Home</a>
+               
+                <!-- Properties Dropdown -->
+                <div class="relative group">
+                    <a href="#" class="flex items-center px-3 py-2 text-base font-medium text-black hover:text-primary hover:bg-gray-50 rounded-lg transition-all duration-200">
+                        Properties
+                        <i class="fas fa-chevron-down ml-1 text-xs transition-transform duration-300 group-hover:rotate-180"></i>
+                    </a>
+                    <div class="absolute left-1/2 transform -translate-x-1/2 mt-2 w-[250px] bg-white shadow-dropdown rounded-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-[100] border border-gray-100">
+                        <div class="p-2">
+                            <ul class="space-y-1">
+                                <li><a th:href="@{/properties/all.html}" class="block px-3 py-2 text-sm text-gray-800 hover:text-primary hover:bg-gray-50 rounded-md">All Properties</a></li>
+                                <li><a th:href="@{/properties/apartments.html}" class="block px-3 py-2 text-sm text-gray-800 hover:text-primary hover:bg-gray-50 rounded-md">Apartments</a></li>
+                                <li><a th:href="@{/properties/villas.html}" class="block px-3 py-2 text-sm text-gray-800 hover:text-primary hover:bg-gray-50 rounded-md">Villas</a></li>
+                                <li><a th:href="@{/properties/commercial.html}" class="block px-3 py-2 text-sm text-gray-800 hover:text-primary hover:bg-gray-50 rounded-md">Commercial</a></li>
+                                <li><a th:href="@{/properties/plots.html}" class="block px-3 py-2 text-sm text-gray-800 hover:text-primary hover:bg-gray-50 rounded-md">Plots</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- List Property -->
+                <a th:href="@{/list-property.html}" class="px-3 py-2 text-base font-medium text-black hover:text-primary hover:bg-gray-50 rounded-lg">List Property</a>
+                
+                <!-- Agents -->
+                <a th:href="@{/agents.html}" class="px-3 py-2 text-base font-medium text-black hover:text-primary hover:bg-gray-50 rounded-lg">Our Agents</a>
+                
+                <!-- My Properties -->
+                <a th:href="@{/my-properties.html}" class="px-3 py-2 text-base font-medium text-black hover:text-primary hover:bg-gray-50 rounded-lg">My Properties</a>
+                
+                <a th:href="@{/contact.html}" class="px-3 py-2 text-base font-medium text-black hover:text-primary hover:bg-gray-50 rounded-lg">Contact Us</a>
+                <a th:href="@{/about.html}" class="px-3 py-2 text-base font-medium text-black hover:text-primary hover:bg-gray-50 rounded-lg">About Us</a>
+            </div>
+            
+            <!-- Right Side Icons -->
+            <div class="flex items-center space-x-1 sm:space-x-2 md:space-x-3 lg:space-x-4">
+                <div class="flex items-center space-x-1 sm:space-x-1 md:space-x-1">
+                    <!-- Search -->
+                    <a href="#" id="searchToggle" class="relative flex flex-col items-center p-2 text-black hover:text-primary">
+                        <i class="fas fa-search text-base sm:text-lg"></i>
+                        <span class="hidden sm:block text-xs mt-1">Search</span>
+                    </a>
+                    
+                    <!-- Profile -->
+                    <!-- <div class="relative flex flex-col items-center p-1 text-black hover:text-primary group">
+                        <a href="#" class="flex flex-col items-center">
+                            <i class="fas fa-user text-base sm:text-lg"></i>
+                           <span class="hidden sm:block text-xs mt-1">Profile</span>
+                        </a> -->
+                       
+                        <!-- Dropdown Menu -->
+                        <div class="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 border border-[#1a365d] w-48 bg-white rounded-md shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 overflow-hidden">
+                            <div class="dropdown-content py-1">
+                                <!-- Dynamic content will be populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Wishlist -->
+                    <a th:href="@{/wishlist.html}" class="relative flex flex-col items-center p-0 text-black hover:text-primary">
+                        <i class="fas fa-heart text-base sm:text-lg"></i>
+                        <span class="hidden sm:block text-xs mt-1">Shortlist</span>
+                        <span id="wishlist-count" class="absolute -top-2 -right-1 bg-primary text-white text-[10px] sm:text-xs rounded-full h-4 w-4 sm:h-5 sm:w-5 flex items-center justify-center">0</span>
+                    </a>
+                </div>
+                
+                <!-- Enquiries -->
+                <!-- <a th:href="@{/enquiries.html}" class="relative flex flex-col items-center p-1 py-1 px-1 text-black hover:text-primary">
+                    <i class="fas fa-envelope text-base sm:text-lg"></i>
+                    <span class="hidden sm:block text-xs mt-1">Enquiries</span>
+                    <span id="enquiry-count" class="absolute -top-1 -right-1 bg-primary text-white text-[10px] sm:text-xs rounded-full h-4 w-4 sm:h-5 sm:w-5 flex items-center justify-center">0</span>
+                </a> -->
+                
+                <!-- Mobile Menu Button -->
+                <button id="menuToggle" class="lg:hidden p-2 rounded-md text-gray-700 hover:text-primary hover:bg-gray-50">
+                    <i class="fas fa-bars text-lg sm:text-xl"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Mobile Menu -->
+    <div id="navLinks" class="lg:hidden hidden bg-white border-t border-gray-100">
+        <div class="px-4 py-4 space-y-2 max-h-[70vh] overflow-y-auto">
+            <a th:href="@{/}" class="block px-4 py-3 text-sm sm:text-base font-medium text-gray-700 hover:text-primary hover:bg-gray-50 rounded-lg">Home</a>
+           
+            <!-- Mobile Properties Dropdown -->
+            <div class="space-y-0">
+                <button id="mobilePropertiesToggle" class="w-full flex items-center justify-between px-4 py-3 text-sm sm:text-base font-medium text-gray-700 hover:text-primary hover:bg-gray-50 rounded-lg">
+                    Properties
+                    <i class="fas fa-chevron-down text-xs transition-transform duration-300"></i>
+                </button>
+                <div id="mobilePropertiesMenu" class="hidden bg-gray-50 border border-gray-200 rounded-lg overflow-hidden mt-1">
+                    <div class="p-4 space-y-2">
+                        <ul class="space-y-1 text-xs">
+                            <li><a th:href="@{/properties/all.html}" class="block px-3 py-2 text-gray-800 hover:text-primary hover:bg-white rounded-md">All Properties</a></li>
+                            <li><a th:href="@{/properties/apartments.html}" class="block px-3 py-2 text-gray-800 hover:text-primary hover:bg-white rounded-md">Apartments</a></li>
+                            <li><a th:href="@{/properties/villas.html}" class="block px-3 py-2 text-gray-800 hover:text-primary hover:bg-white rounded-md">Villas</a></li>
+                            <li><a th:href="@{/properties/commercial.html}" class="block px-3 py-2 text-gray-800 hover:text-primary hover:bg-white rounded-md">Commercial</a></li>
+                            <li><a th:href="@{/properties/plots.html}" class="block px-3 py-2 text-gray-800 hover:text-primary hover:bg-white rounded-md">Plots</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+   
+            <a th:href="@{/list-property.html}" class="block px-4 py-3 text-sm sm:text-base font-medium text-gray-700 hover:text-primary hover:bg-gray-50 rounded-lg">List Property</a>
+            <a th:href="@{/agents.html}" class="block px-4 py-3 text-sm sm:text-base font-medium text-gray-700 hover:text-primary hover:bg-gray-50 rounded-lg">Our Agents</a>
+            <a th:href="@{/my-properties.html}" class="block px-4 py-3 text-sm sm:text-base font-medium text-gray-700 hover:text-primary hover:bg-gray-50 rounded-lg">My Properties</a>
+            <a th:href="@{/contact.html}" class="block px-4 py-3 text-sm sm:text-base font-medium text-gray-700 hover:text-primary hover:bg-gray-50 rounded-lg">Contact Us</a>
+            <a th:href="@{/about.html}" class="block px-4 py-3 text-sm sm:text-base font-medium text-gray-700 hover:text-primary hover:bg-gray-50 rounded-lg">About Us</a>
+        </div>
+    </div>
+</nav>
+
+<!-- Search Overlay -->
+<div id="searchOverlay" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-lg p-4 sm:p-6 w-full max-w-sm sm:max-w-md md:max-w-lg transform transition-all duration-300 scale-95 max-h-[90vh] overflow-y-auto">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-base sm:text-lg font-semibold text-gray-800">Search Properties</h3>
+            <button id="closeSearch" class="text-gray-500 hover:text-gray-700 transition-colors">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+       
+        <div class="mb-4">
+            <div class="relative">
+                <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                <input type="text" id="searchInput" placeholder="Search by location, property type, price..." class="w-full pl-10 pr-4 py-3 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+            </div>
+        </div>
+       
+        <div id="searchSuggestions" class="max-h-64 overflow-y-auto scrollbar-hide"></div>
+    </div>
+</div>
+
+<!-- ==================== DYNAMIC TOP CARDS SECTION ==================== -->
+<section class="px-2 py-0 sm:py-0 max-w-9xl mx-auto relative mt-0">
+    <button id="prevBtn" class="absolute left-2 top-1/2 transform -translate-y-1/2 z-10 bg-white/90 hover:bg-white text-gray-800 p-1.5 sm:p-2 rounded-full shadow-lg">
+        <svg class="w-4 h-4 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+        </svg>
+    </button>
+    <button id="nextBtn" class="absolute right-2 top-1/2 transform -translate-y-1/2 z-10 bg-white/90 hover:bg-white text-gray-800 p-1.5 sm:p-2 rounded-full shadow-lg">
+        <svg class="w-4 h-4 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+        </svg>
+    </button>
+    
+    <!-- Loading State for Cards -->
+    <div id="cardsLoader" class="flex items-center justify-center h-[180px] sm:h-[220px] md:h-[270px]">
+        <div class="text-center">
+            <div class="inline-block animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
+            <p class="mt-4 text-gray-600">Loading property categories...</p>
+        </div>
+    </div>
+    
+    <div id="scrollContainer" class="flex gap-3 sm:gap-4 md:gap-6 overflow-x-auto snap-x snap-mandatory scrollbar-hide scroll-smooth hidden">
+        <!-- Dynamic cards will be loaded here -->
+    </div>
+    
+    <!-- Fallback Static Cards (hidden initially) -->
+    <div id="staticCards" class="hidden">
+        <!-- Card 1 - Luxury Apartments -->
+        <div class="relative overflow-hidden shadow-lg group min-w-[90%] sm:min-w-[85%] md:min-w-[440px] h-[180px] sm:h-[220px] md:h-[270px] snap-start flex-shrink-0 rounded-xl dynamic-card">
+            <img src="https://i.pinimg.com/originals/51/44/ef/5144ef1554d4455c9baa6d9c390670ad.gif" alt="Luxury Apartments" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-black/40 flex flex-col justify-center text-left text-white px-4 sm:px-6 md:px-8">
+                <h2 class="text-xl sm:text-2xl md:text-3xl font-extrabold mb-1 sm:mb-2">Luxury Apartments</h2>
+                <p class="text-xs sm:text-base md:text-lg mb-2 sm:mb-3 md:mb-4 max-w-[85%]">Premium apartments with modern amenities</p>
+                <button onclick="window.location.href='properties/apartments.html'" class="bg-yellow-400 hover:bg-yellow-500 text-black font-bold px-3 py-1.5 sm:px-4 sm:py-2 md:px-5 md:py-2 rounded-full text-xs sm:text-sm md:text-base shadow-md w-fit">VIEW PROPERTIES</button>
+            </div>
+        </div>
+        
+        <!-- Card 2 - Villas & Bungalows -->
+        <div class="relative overflow-hidden shadow-lg group min-w-[90%] sm:min-w-[85%] md:min-w-[440px] h-[180px] sm:h-[220px] md:h-[270px] snap-start flex-shrink-0 rounded-xl dynamic-card">
+            <video autoplay muted loop class="w-full h-full object-cover">
+                <source src="https://v1.pinimg.com/videos/mc/720p/44/9d/80/449d80cebf192f98821b0930c38c7066.mp4" type="video/mp4">
+            </video>
+            <div class="absolute inset-0 bg-black/35 flex flex-col justify-center text-left text-white px-4 sm:px-6 md:px-8">
+                <h2 class="text-xl sm:text-2xl md:text-3xl font-extrabold mb-1 sm:mb-2">Villas & Bungalows</h2>
+                <p class="text-xs sm:text-base md:text-lg mb-2 sm:mb-3 md:mb-4 max-w-[85%]">Spacious villas with private gardens</p>
+                <button onclick="window.location.href='properties/villas.html'" class="bg-yellow-400 hover:bg-yellow-500 text-black font-bold px-3 py-1.5 sm:px-4 sm:py-2 md:px-5 md:py-2 rounded-full text-xs sm:text-sm md:text-base shadow-md w-fit">EXPLORE VILLAS</button>
+            </div>
+        </div>
+        
+        <!-- Card 3 - Commercial Properties -->
+        <div class="relative overflow-hidden shadow-lg group min-w-[90%] sm:min-w-[85%] md:min-w-[440px] h-[180px] sm:h-[220px] md:h-[270px] snap-start flex-shrink-0 rounded-xl dynamic-card">
+            <video autoplay muted loop class="w-full h-full object-cover">
+                <source src="https://v1.pinimg.com/videos/mc/720p/56/fa/0e/56fa0e548235fe58f46f2544f6f1a5c6.mp4" type="video/mp4">
+            </video>
+            <div class="absolute inset-0 bg-black/35 flex flex-col justify-center text-left text-white px-4 sm:px-6 md:px-8">
+                <h2 class="text-xl sm:text-2xl md:text-3xl font-extrabold mb-1 sm:mb-2">Commercial Spaces</h2>
+                <p class="text-xs sm:text-base md:text-lg mb-2 sm:mb-3 md:mb-4 max-w-[85%]">Office spaces, shops & showrooms</p>
+                <button onclick="window.location.href='properties/commercial.html'" class="bg-yellow-400 hover:bg-yellow-500 text-black font-bold px-3 py-1.5 sm:px-4 sm:py-2 md:px-5 md:py-2 rounded-full text-xs sm:text-sm md:text-base shadow-md w-fit">VIEW COMMERCIAL</button>
+            </div>
+        </div>
+        
+        <!-- Card 4 - Plots & Land -->
+        <div class="relative overflow-hidden shadow-lg group min-w-[90%] sm:min-w-[85%] md:min-w-[440px] h-[180px] sm:h-[220px] md:h-[270px] snap-start flex-shrink-0 rounded-xl dynamic-card">
+            <img src="https://i.pinimg.com/originals/d1/2d/ed/d12ded9e77e4384a1bb86108f33e87f2.gif" alt="Plots & Land" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-black/40 flex flex-col justify-center text-left text-white px-4 sm:px-6 md:px-8">
+                <h2 class="text-xl sm:text-2xl md:text-3xl font-extrabold mb-1 sm:mb-2">Plots & Land</h2>
+                <p class="text-xs sm:text-base md:text-lg mb-2 sm:mb-3 md:mb-4 max-w-[85%]">Residential & commercial plots</p>
+                <button onclick="window.location.href='properties/plots.html'" class="bg-yellow-400 hover:bg-yellow-500 text-black font-bold px-3 py-1.5 sm:px-4 sm:py-2 md:px-5 md:py-2 rounded-full text-xs sm:text-sm md:text-base shadow-md w-fit">VIEW PLOTS</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== PROPERTY TYPES SECTION ==================== -->
+<section class="py-0 sm:py-2 md:py-4 bg-white">
+    <div class="max-w-9xl mx-auto px-2 sm:px-4 lg:px-6">
+        <div class="text-center">
+            <h3 class="text-xl sm:text-3xl md:text-3xl font-bold text-gray-800 py-0">Property Types</h3>
+            <p class="text-sm sm:text-base text-gray-600 max-w-2xl mx-auto mt-0 sm:mt-1 px-4">Explore different types of properties for your needs</p>
+        </div>
+          
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3 sm:gap-4 md:gap-6 py-4">
+            <!-- Apartments -->
+            <a th:href="@{/properties/apartments.html}" class="group bg-white rounded-xl shadow-md overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+                <div class="w-full overflow-hidden rounded-t-xl">
+                    <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=500" alt="Apartments" class="w-full h-24 sm:h-28 md:h-36 object-cover group-hover:scale-105 transition-transform duration-300">
+                </div>
+                <div class="p-2 sm:p-3 text-center">
+                    <h3 class="font-medium text-gray-900 text-xs sm:text-sm md:text-base">APARTMENTS</h3>
+                </div>
+            </a>
+            
+            <!-- Villas -->
+            <a th:href="@{/properties/villas.html}" class="group bg-white rounded-xl shadow-md overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+                <div class="w-full overflow-hidden rounded-t-xl">
+                    <img src="https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&w=500" alt="Villas" class="w-full h-24 sm:h-28 md:h-36 object-cover group-hover:scale-105 transition-transform duration-300">
+                </div>
+                <div class="p-2 sm:p-3 text-center">
+                    <h3 class="font-medium text-gray-900 text-xs sm:text-sm md:text-base">VILLAS</h3>
+                </div>
+            </a>
+            
+            <!-- Commercial -->
+            <a th:href="@{/properties/commercial.html}" class="group bg-white rounded-xl shadow-md overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+                <div class="w-full overflow-hidden rounded-t-xl">
+                    <img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=500" alt="Commercial" class="w-full h-24 sm:h-28 md:h-36 object-cover group-hover:scale-105 transition-transform duration-300">
+                </div>
+                <div class="p-2 sm:p-3 text-center">
+                    <h3 class="font-medium text-gray-900 text-xs sm:text-sm md:text-base">COMMERCIAL</h3>
+                </div>
+            </a>
+            
+            <!-- Plots -->
+            <a th:href="@{/properties/plots.html}" class="group bg-white rounded-xl shadow-md overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+                <div class="w-full overflow-hidden rounded-t-xl">
+                    <img src="https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=500" alt="Plots" class="w-full h-24 sm:h-28 md:h-36 object-cover group-hover:scale-105 transition-transform duration-300">
+                </div>
+                <div class="p-2 sm:p-3 text-center">
+                    <h3 class="font-medium text-gray-900 text-xs sm:text-sm md:text-base">PLOTS</h3>
+                </div>
+            </a>
+            
+            <!-- Rent -->
+            <a th:href="@{/properties/rent.html}" class="group bg-white rounded-xl shadow-md overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+                <div class="w-full overflow-hidden rounded-t-xl">
+                    <img src="https://images.unsplash.com/photo-1560184897-67f4a3f9a7fa?auto=format&fit=crop&w=500" alt="Rent" class="w-full h-24 sm:h-28 md:h-36 object-cover group-hover:scale-105 transition-transform duration-300">
+                </div>
+                <div class="p-2 sm:p-3 text-center">
+                    <h3 class="font-medium text-gray-900 text-xs sm:text-sm md:text-base">FOR RENT</h3>
+                </div>
+            </a>
+            
+            <!-- Buy -->
+            <a th:href="@{/properties/buy.html}" class="group bg-white rounded-xl shadow-md overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+                <div class="w-full overflow-hidden rounded-t-xl">
+                    <img src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=500" alt="Buy" class="w-full h-24 sm:h-28 md:h-36 object-cover group-hover:scale-105 transition-transform duration-300">
+                </div>
+                <div class="p-2 sm:p-3 text-center">
+                    <h3 class="font-medium text-gray-900 text-xs sm:text-sm md:text-base">FOR SALE</h3>
+                </div>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== DYNAMIC MAIN BANNER SECTION ==================== -->
+<section id="mainBannerContainer" class="relative w-full overflow-hidden mt-4">
+    <!-- Loading spinner -->
+    <div id="mainBannerLoader" class="flex items-center justify-center h-48 sm:h-64 md:h-80 lg:h-[500px] bg-gray-100">
+        <div class="text-center">
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
+            <p class="mt-4 text-gray-600">Loading banners...</p>
+        </div>
+    </div>
+    
+    <!-- Dynamic content will be loaded here by JavaScript -->
+    <div id="mainBannerContent" class="hidden">
+        <!-- Content will be populated by JavaScript -->
+    </div>
+</section>
+
+<!-- ==================== FEATURED PROPERTIES SECTION ==================== -->
+<section class="py-4 sm:py-6 md:py-8 bg-white">
+    <div class="max-w-8xl px-2 sm:px-4 mx-auto">
+        <!-- Notification -->
+        <div id="notification" class="fixed top-5 right-5 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg hidden transition-opacity duration-300 z-50">
+            <span id="notification-text"></span>
+        </div>
+       
+        <!-- Featured Properties Section -->
+        <div>
+            <div class="text-center">
+                <h2 class="text-xl sm:text-2xl md:text-3xl font-bold text-gray-800">Featured Properties</h2>
+                <p class="text-sm sm:text-base text-gray-600 mt-2">Premium properties handpicked for you</p>
+            </div>
+           
+            <!-- Properties will be loaded dynamically by JavaScript -->
+            <div id="featuredPropertiesContainer" class="grid grid-cols-1 gap-4 sm:gap-5 md:gap-6 mt-6 sm:mt-8 md:mt-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                <!-- Loading state -->
+                <div class="col-span-full text-center py-10">
+                    <div class="inline-block animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
+                    <p class="mt-4 text-gray-600">Loading properties...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== DYNAMIC BOTTOM BANNER SECTION ==================== -->
+<section id="bottomBannerContainer" class="relative w-full overflow-hidden my-8">
+    <!-- Loading spinner -->
+    <div id="bottomBannerLoader" class="flex items-center justify-center h-48 sm:h-64 md:h-80 lg:h-[400px] bg-gray-100">
+        <div class="text-center">
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
+            <p class="mt-4 text-gray-600">Loading offer...</p>
+        </div>
+    </div>
+    
+    <!-- Dynamic content will be loaded here by JavaScript -->
+    <div id="bottomBannerContent" class="hidden">
+        <!-- Content will be populated by JavaScript -->
+    </div>
+</section>
+
+<!-- ==================== WHY CHOOSE US SECTION ==================== -->
+<section class="bg-gray-100 py-6 sm:py-8 md:py-12 px-2 sm:px-4 lg:px-8">
+    <div class="max-w-7xl mx-auto text-center mb-4 sm:mb-10">
+        <h2 class="text-xl sm:text-2xl md:text-3xl font-bold text-gray-800">Why Choose Prime Properties?</h2>
+        <p class="text-sm sm:text-base text-gray-600 mt-2 max-w-2xl mx-auto">We provide exceptional real estate services with transparency and trust</p>
+    </div>
+
+    <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 md:gap-8">
+        <!-- Verified Listings -->
+        <div class="group bg-white rounded-xl shadow-md overflow-hidden flex flex-col sm:flex-row h-auto sm:h-80 hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
+            <div class="w-full sm:w-1/2 h-48 sm:h-full overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1558036117-15e82a2c9a9a?auto=format&fit=crop&w=500" alt="Verified Listings" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500">
+            </div>
+            <div class="p-4 sm:p-5 md:p-6 w-full sm:w-1/2 flex flex-col justify-center">
+                <h3 class="text-lg sm:text-xl font-bold text-gray-800 mb-2 group-hover:text-primary">Verified Listings</h3>
+                <p class="text-xs sm:text-sm text-gray-600 mb-3">Every property is thoroughly verified for legal clearance and authenticity</p>
+                <ul class="text-gray-700 space-y-1 text-xs sm:text-sm">
+                    <li class="flex items-center"><span class="w-1.5 h-1.5 rounded-full bg-primary mr-2"></span>Legal Documentation Check</li>
+                    <li class="flex items-center"><span class="w-1.5 h-1.5 rounded-full bg-primary mr-2"></span>Property Site Verification</li>
+                    <li class="flex items-center"><span class="w-1.5 h-1.5 rounded-full bg-primary mr-2"></span>Owner Verification</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Expert Agents -->
+        <div class="group bg-white rounded-xl shadow-md overflow-hidden flex flex-col sm:flex-row h-auto sm:h-80 hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
+            <div class="w-full sm:w-1/2 h-48 sm:h-full overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=500" alt="Expert Agents" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500">
+            </div>
+            <div class="p-4 sm:p-5 md:p-6 w-full sm:w-1/2 flex flex-col justify-center">
+                <h3 class="text-lg sm:text-xl font-bold text-gray-800 mb-2 group-hover:text-primary">Expert Agents</h3>
+                <p class="text-xs sm:text-sm text-gray-600 mb-3">Our certified real estate agents provide personalized guidance</p>
+                <ul class="text-gray-700 space-y-1 text-xs sm:text-sm">
+                    <li class="flex items-center"><span class="w-1.5 h-1.5 rounded-full bg-primary mr-2"></span>Market Knowledge</li>
+                    <li class="flex items-center"><span class="w-1.5 h-1.5 rounded-full bg-primary mr-2"></span>Negotiation Skills</li>
+                    <li class="flex items-center"><span class="w-1.5 h-1.5 rounded-full bg-primary mr-2"></span>End-to-end Support</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Transparent Pricing -->
+        <div class="group bg-white rounded-xl shadow-md overflow-hidden flex flex-col sm:flex-row h-auto sm:h-80 hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
+            <div class="w-full sm:w-1/2 h-48 sm:h-full overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=500" alt="Transparent Pricing" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500">
+            </div>
+            <div class="p-4 sm:p-5 md:p-6 w-full sm:w-1/2 flex flex-col justify-center">
+                <h3 class="text-lg sm:text-xl font-bold text-gray-800 mb-2 group-hover:text-primary">Transparent Pricing</h3>
+                <p class="text-xs sm:text-sm text-gray-600 mb-3">No hidden charges, complete breakdown of all costs</p>
+                <ul class="text-gray-700 space-y-1 text-xs sm:text-sm">
+                    <li class="flex items-center"><span class="w-1.5 h-1.5 rounded-full bg-primary mr-2"></span>No Hidden Fees</li>
+                    <li class="flex items-center"><span class="w-1.5 h-1.5 rounded-full bg-primary mr-2"></span>Market Price Comparison</li>
+                    <li class="flex items-center"><span class="w-1.5 h-1.5 rounded-full bg-primary mr-2"></span>Cost Breakdown</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 24/7 Support -->
+        <div class="group bg-white rounded-xl shadow-md overflow-hidden flex flex-col sm:flex-row h-auto sm:h-80 hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
+            <div class="w-full sm:w-1/2 h-48 sm:h-full overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?auto=format&fit=crop&w=500" alt="24/7 Support" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500">
+            </div>
+            <div class="p-4 sm:p-5 md:p-6 w-full sm:w-1/2 flex flex-col justify-center">
+                <h3 class="text-lg sm:text-xl font-bold text-gray-800 mb-2 group-hover:text-primary">24/7 Customer Support</h3>
+                <ul class="text-gray-700 space-y-1 text-xs sm:text-sm">
+                    <li class="flex items-center"><span class="w-1.5 h-1.5 rounded-full bg-primary mr-2"></span>Instant Response</li>
+                    <li class="flex items-center"><span class="w-1.5 h-1.5 rounded-full bg-primary mr-2"></span>Property Visits</li>
+                    <li class="flex items-center"><span class="w-1.5 h-1.5 rounded-full bg-primary mr-2"></span>Post-sales Support</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== TESTIMONIALS SECTION ==================== -->
+<section class="relative py-8 sm:py-12 md:py-6 overflow-hidden bg-light">
+    <div class="absolute inset-0 overflow-hidden pointer-events-none hidden md:block">
+        <div class="absolute top-1/4 left-10 floating delay-1">
+            <div class="w-12 sm:w-16 h-12 sm:h-16 rounded-full" style="background-color:#dbeafe;"></div>
+        </div>
+        <div class="absolute top-1/3 right-20 floating delay-2">
+            <div class="w-10 sm:w-12 h-10 sm:h-12 rounded-full" style="background-color:#bfdbfe;"></div>
+        </div>
+    </div>
+   
+    <div class="container mx-auto px-4 relative z-10">
+        <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-center mb-2" style="color:#1a365d;">What Our Clients Say</h2>
+        <p class="text-center mb-8 sm:mb-10 md:mb-12 text-sm sm:text-base" style="color:#4a5568;">Hear from our satisfied customers</p>
+       
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 md:gap-8 mb-10">
+            <!-- Testimonial 1 -->
+            <div class="p-4 sm:p-5 md:p-6 rounded-lg shadow-lg hover:shadow-xl transition-shadow bg-white">
+                <div class="flex items-center mb-4">
+                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center font-bold text-sm sm:text-base" style="background-color:#dbeafe; color:#1a365d;">RS</div>
+                    <div class="ml-3 sm:ml-4">
+                        <h4 class="font-semibold text-sm sm:text-base" style="color:#333333;">Rajesh Sharma</h4>
+                        <p class="text-xs text-gray-600">Bought 3 BHK in Baner</p>
+                    </div>
+                </div>
+                <p class="mb-3 sm:mb-4 text-xs sm:text-sm" style="color:#333333;">"Found my dream home through Prime Properties. The entire process was smooth and transparent. Their agents were very professional and helped me negotiate the best price."</p>
+                <div class="flex text-sm sm:text-base" style="color:#f59e0b;">★ ★ ★ ★ ★</div>
+            </div>
+           
+            <!-- Testimonial 2 -->
+            <div class="p-4 sm:p-5 md:p-6 rounded-lg shadow-lg hover:shadow-xl transition-shadow bg-white">
+                <div class="flex items-center mb-4">
+                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center font-bold text-sm sm:text-base" style="background-color:#dbeafe; color:#1a365d;">PM</div>
+                    <div class="ml-3 sm:ml-4">
+                        <h4 class="font-semibold text-sm sm:text-base" style="color:#333333;">Priya Mehta</h4>
+                        <p class="text-xs text-gray-600">Sold Villa in Kothrud</p>
+                    </div>
+                </div>
+                <p class="mb-3 sm:mb-4 text-xs sm:text-sm" style="color:#333333;">"Sold my villa within 15 days! The team did excellent marketing and found genuine buyers. Appreciate their honest approach and regular updates throughout the process."</p>
+                <div class="flex text-sm sm:text-base" style="color:#f59e0b;">★ ★ ★ ★ ★</div>
+            </div>
+           
+            <!-- Testimonial 3 -->
+            <div class="p-4 sm:p-5 md:p-6 rounded-lg shadow-lg hover:shadow-xl transition-shadow bg-white">
+                <div class="flex items-center mb-4">
+                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center font-bold text-sm sm:text-base" style="background-color:#dbeafe; color:#1a365d;">AK</div>
+                    <div class="ml-3 sm:ml-4">
+                        <h4 class="font-semibold text-sm sm:text-base" style="color:#333333;">Amit Kumar</h4>
+                        <p class="text-xs text-gray-600">Investor - Commercial Properties</p>
+                    </div>
+                </div>
+                <p class="mb-3 sm:mb-4 text-xs sm:text-sm" style="color:#333333;">"As an investor, I value market insights and Prime Properties delivered exactly that. Their research team provided excellent analysis that helped me make informed decisions."</p>
+                <div class="flex text-sm sm:text-base" style="color:#f59e0b;">★ ★ ★ ★ ★</div>
+            </div>
+        </div>
+
+        <!-- View All Reviews Button -->
+        <div class="text-center">
+            <a th:href="@{/testimonials.html}" class="inline-block px-6 py-3 rounded-lg font-medium transition-all duration-300 hover:shadow-lg" style="background-color:#1a365d; color:white;">
+                View All Testimonials
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== CONTACT CTA SECTION ==================== -->
+<section class="py-12 bg-gradient-to-r from-primary to-secondary">
+    <div class="max-w-4xl mx-auto px-4 text-center">
+        <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-4">Ready to Find Your Dream Property?</h2>
+        <p class="text-white/90 mb-8 max-w-2xl mx-auto">Contact our expert agents today for personalized property recommendations and guidance</p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a th:href="@{/contact.html}" class="bg-white text-primary hover:bg-gray-100 px-6 py-3 rounded-lg font-medium transition-all duration-300">
+                <i class="fas fa-phone-alt mr-2"></i> Contact Us
+            </a>
+            <a th:href="@{/schedule-visit.html}" class="bg-yellow-400 hover:bg-yellow-500 text-black px-6 py-3 rounded-lg font-medium transition-all duration-300">
+                <i class="fas fa-calendar-alt mr-2"></i> Schedule Site Visit
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== FOOTER ==================== -->
+<footer class="bg-white text-gray-800 py-6 px-4">
+  <div class="max-w-7xl mx-auto">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-center md:text-left">
+    
+      <!-- About Us -->
+      <div class="flex flex-col items-center md:items-start">
+        <img src="assets/Media (2).jpg"
+            alt="Prime Properties Logo" class="ml-5 mb-5 max-w-20" onerror="this.style.display='none'">
+          <p class="text-sm mb-4">Your trusted partner in real estate since 2015</p>
+
+        <h3 class="text-primary font-bold text-lg mb-2">Follow Us</h3>
+        <div class="flex justify-center md:justify-start space-x-3">
+          <a href="https://www.facebook.com/" target="_blank" class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white hover:bg-secondary transition-colors">
+            <i class="fab fa-facebook-f"></i>
+          </a>
+          <a href="https://www.instagram.com/" target="_blank" class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white hover:bg-secondary transition-colors">
+            <i class="fab fa-instagram"></i>
+          </a>
+          <a href="https://wa.me/9537999898?text=Hi%20Prime%20Properties%2C%20I%20am%20interested%20in%20your%20properties" target="_blank" class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white hover:bg-secondary transition-colors">
+            <i class="fab fa-whatsapp"></i>
+          </a>
+        </div>
+      </div>
+      
+      <!-- Policies Section -->
+      <div class="flex flex-col items-center md:items-start">
+        <h3 class="text-primary font-bold text-xl mb-2">Policies</h3>
+        <ul class="space-y-1 text-center md:text-left">
+          <li><a th:href="@{/policies/disclaimer.html}" class="text-sm hover:text-primary transition-colors">Disclaimer</a></li>
+          <li><a th:href="@{/policies/privacy.html}" class="text-sm hover:text-primary transition-colors">Privacy Policy</a></li>
+          <li><a th:href="@{/policies/terms.html}" class="text-sm hover:text-primary transition-colors">Terms of Service</a></li>
+        </ul>
+      </div>
+      
+      <!-- Quick Links -->
+      <div class="hidden md:block">
+        <h3 class="text-primary font-bold text-xl mb-2">Quick Links</h3>
+        <ul class="space-y-1">
+          <li><a th:href="@{/}" class="text-sm hover:text-primary transition-colors">Home</a></li>
+          <li><a th:href="@{/properties/all.html}" class="text-sm hover:text-primary transition-colors">All Properties</a></li>
+          <li><a th:href="@{/agents.html}" class="text-sm hover:text-primary transition-colors">Our Agents</a></li>
+          <li><a th:href="@{/list-property.html}" class="text-sm hover:text-primary transition-colors">List Property</a></li>
+          <li><a th:href="@{/careers.html}" class="text-sm hover:text-primary transition-colors">Careers</a></li>
+        </ul>
+      </div>
+     
+     <!-- Contact & Social -->
+<div class="flex flex-col items-center md:items-start">
+  <h3 class="text-primary font-bold text-xl mb-2">Contact Us</h3>
+  <ul class="space-y-1 text-center md:text-left">
+    <!-- Office Address -->
+    <li class="flex items-start justify-center md:justify-start">
+      <i class="fas fa-map-marker-alt mt-1 mr-3 text-primary text-sm"></i>
+      <span class="text-sm">Office No. 12, Prime Towers, Baner Road, Pune, Maharashtra 411045</span>
+    </li>
+    
+    <!-- Phone Section -->
+    <li class="flex items-center justify-center md:justify-start">
+      <i class="fas fa-phone-alt mr-3 text-primary text-sm"></i>
+      <span class="text-sm">+91 9537999898</span>
+    </li>
+    
+    <!-- Email Section -->
+    <li class="flex items-center justify-center md:justify-start">
+      <i class="fas fa-envelope mr-3 text-primary text-sm"></i>
+      <span class="text-sm">info@primeproperties.com</span>
+    </li>
+    
+    <!-- Timings -->
+    <li class="flex items-center justify-center md:justify-start">
+      <i class="fas fa-clock mr-3 text-primary text-sm"></i>
+      <span class="text-sm">Mon-Sat: 9:00 AM - 8:00 PM</span>
+    </li>
+  </ul>
+</div>
+
+    </div>
+    <!-- Copyright -->
+    <div class="border-t border-gray-300 mt-6 pt-4 text-center">
+      <p class="text-sm">© 2025 Prime Properties. All rights reserved. | Real Estate License No: MH/RE/2025/12345</p>
+    </div>
+  </div>
+</footer>
+
+<!-- Scroll to Top Button (Bottom Left) -->
+<div class="fixed bottom-5 left-5 z-50">
+    <button id="scrollToTop"
+        class="w-12 h-12 bg-primary hover:bg-secondary rounded-full shadow-lg
+               flex items-center justify-center text-white
+               transition-all duration-400 transform hover:scale-110
+               opacity-0 invisible">
+        <i class="fas fa-arrow-up text-lg"></i>
+    </button>
+</div>
+
+<!-- WhatsApp Button (Bottom Right) -->
+<div class="fixed bottom-5 right-5 z-50">
+    <a href="https://wa.me/9537999898?text=Hi%20Prime%20Properties%2C%20I%20am%20interested%20in%20your%20properties"
+       target="_blank"
+       class="w-12 h-12 bg-green-500 hover:bg-green-600 rounded-full shadow-lg
+              flex items-center justify-center text-white
+              transition-all duration-400 transform hover:scale-110">
+        <i class="fab fa-whatsapp text-lg"></i>
+    </a>
+</div>
+
+
+    <!-- Call Button -->
+    <!-- <a href="tel:+919537999898" class="w-12 h-12 bg-blue-500 hover:bg-blue-600 rounded-full shadow-lg flex items-center justify-center text-white transition-all duration-400 transform hover:scale-110">
+        <i class="fas fa-phone-alt text-lg"></i>
+    </a> -->
+</div>
+
+<!-- JavaScript for API Integration -->
+<script>
+    const API_BASE_URL = 'http://localhost:8082'; // Your backend URL
+    
+    // Load all dynamic content when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        loadTopCards();
+        loadMainBanners();
+        loadBottomBanners();
+        loadFeaturedProperties();
+        initializeEventListeners();
+    });
+
+    // ========== INITIALIZE EVENT LISTENERS ==========
+    function initializeEventListeners() {
+        // Mobile menu toggle
+        document.getElementById('menuToggle')?.addEventListener('click', function() {
+            const navLinks = document.getElementById('navLinks');
+            navLinks.classList.toggle('hidden');
+        });
+        
+        // Mobile properties menu toggle
+        document.getElementById('mobilePropertiesToggle')?.addEventListener('click', function() {
+            const menu = document.getElementById('mobilePropertiesMenu');
+            const icon = this.querySelector('i');
+            menu.classList.toggle('hidden');
+            icon.classList.toggle('rotate-180');
+        });
+        
+        // Search toggle
+        document.getElementById('searchToggle')?.addEventListener('click', function(e) {
+            e.preventDefault();
+            document.getElementById('searchOverlay').classList.remove('hidden');
+        });
+        
+        document.getElementById('closeSearch')?.addEventListener('click', function() {
+            document.getElementById('searchOverlay').classList.add('hidden');
+        });
+        
+        // Scroll to top button
+        const scrollToTopBtn = document.getElementById('scrollToTop');
+        
+        window.addEventListener('scroll', function() {
+            if (window.pageYOffset > 300) {
+                scrollToTopBtn.classList.remove('opacity-0', 'invisible');
+            } else {
+                scrollToTopBtn.classList.add('opacity-0', 'invisible');
+            }
+        });
+        
+        scrollToTopBtn?.addEventListener('click', function() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        
+        // Horizontal scroll functionality for cards section
+        const scrollContainer = document.getElementById('scrollContainer');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        
+        if (scrollContainer && prevBtn && nextBtn) {
+            nextBtn.addEventListener('click', () => {
+                scrollContainer.scrollBy({ left: 300, behavior: 'smooth' });
+            });
+            
+            prevBtn.addEventListener('click', () => {
+                scrollContainer.scrollBy({ left: -300, behavior: 'smooth' });
+            });
+        }
+    }
+
+    // ========== LOAD TOP 4 CARDS ==========
+async function loadTopCards() {
+    try {
+        console.log('Fetching SIDE banners for top cards...');
+        const response = await fetch(`${API_BASE_URL}/api/banners/type/SIDE`);
+        
+        console.log('API Response status:', response.status);
+        
+        if (!response.ok) {
+            console.error('API Error:', response.statusText);
+            throw new Error('Failed to fetch cards');
+        }
+        
+        const banners = await response.json();
+        console.log('SIDE banners data for top cards:', banners);
+        
+        displayTopCards(banners);
+    } catch (error) {
+        console.error('Error loading top cards:', error);
+        showStaticCards();
+    }
+}
+
+function displayTopCards(banners) {
+    const container = document.getElementById('scrollContainer');
+    const loader = document.getElementById('cardsLoader');
+    
+    console.log('Displaying top cards from:', banners);
+    
+    // Find the first active SIDE banner
+    const sideBanner = banners.find(banner => 
+        banner.bannerType === 'SIDE' && banner.isActive !== false
+    );
+    
+    if (!sideBanner) {
+        console.log('No active SIDE banner found, showing static cards');
+        showStaticCards();
+        return;
+    }
+    
+    console.log('Found SIDE banner:', sideBanner);
+    
+    let cardsHTML = '';
+    
+    // Always show exactly 4 cards
+    for (let i = 0; i < 4; i++) {
+        let imageUrl = '';
+        
+        // Try to get image from slides first
+        if (sideBanner.bannerFileSlides && sideBanner.bannerFileSlides.length > i) {
+            imageUrl = `${API_BASE_URL}/api/banners/get-Banner-Slide-Image/${sideBanner.id}/slides/${i}`;
+        } 
+        // If no more slides, try other image fields
+        else if (i === 0 && sideBanner.bannerFileTwo) {
+            imageUrl = `${API_BASE_URL}/api/banners/get-Banner-File-Two-Image/${sideBanner.id}/filetwo`;
+        }
+        else if (i === 1 && sideBanner.bannerFileThree) {
+            imageUrl = `${API_BASE_URL}/api/banners/get-Banner-File-Three-Image/${sideBanner.id}/filethree`;
+        }
+        else if (i === 2 && sideBanner.bannerFileFour) {
+            imageUrl = `${API_BASE_URL}/api/banners/get-Banner-File-Four-Image/${sideBanner.id}/filefour`;
+        }
+        else {
+            // Use default image
+            imageUrl = getDefaultCardData(i).imageUrl;
+        }
+        
+        console.log(`Card ${i+1} image:`, imageUrl);
+        
+        cardsHTML += `
+            <div class="relative overflow-hidden shadow-lg group min-w-[90%] sm:min-w-[85%] md:min-w-[440px] h-[180px] sm:h-[220px] md:h-[270px] snap-start flex-shrink-0 rounded-xl dynamic-card">
+                <img src="${imageUrl}" 
+                     alt="Property Card ${i+1}" 
+                     class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-black/40 flex flex-col justify-center text-left text-white px-4 sm:px-6 md:px-8">
+                    <h2 class="text-xl sm:text-2xl md:text-3xl font-extrabold mb-1 sm:mb-2">${sideBanner.title || `Property ${i+1}`}</h2>
+                    <p class="text-xs sm:text-base md:text-lg mb-2 sm:mb-3 md:mb-4 max-w-[85%]">${sideBanner.description || 'Premium properties'}</p>
+                    <button onclick="window.location.href='${sideBanner.buttonLink || '/properties'}'" class="bg-yellow-400 hover:bg-yellow-500 text-black font-bold px-3 py-1.5 sm:px-4 sm:py-2 md:px-5 md:py-2 rounded-full text-xs sm:text-sm md:text-base shadow-md w-fit">
+                        ${sideBanner.buttonText || 'VIEW PROPERTIES'}
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+    
+    container.innerHTML = cardsHTML;
+    loader.classList.add('hidden');
+    container.classList.remove('hidden');
+}
+
+    function showStaticCards() {
+        const container = document.getElementById('scrollContainer');
+        const loader = document.getElementById('cardsLoader');
+        const staticCards = document.getElementById('staticCards');
+        
+        container.innerHTML = staticCards.innerHTML;
+        loader.classList.add('hidden');
+        container.classList.remove('hidden');
+    }
+
+    // ========== LOAD MAIN BANNERS ==========
+async function loadMainBanners() {
+    try {
+        console.log('Fetching MAIN banners...');
+        const response = await fetch(`${API_BASE_URL}/api/banners/type/MAIN`);
+        
+        console.log('API Response status:', response.status);
+        
+        if (!response.ok) {
+            console.error('API Error:', response.statusText);
+            throw new Error('Failed to fetch main banners');
+        }
+        
+        const banners = await response.json();
+        console.log('MAIN banners data:', banners);
+        
+        displayMainBanners(banners);
+    } catch (error) {
+        console.error('Error loading main banners:', error);
+        showStaticMainBanner();
+    }
+}
+
+
+function displayMainBanners(banners) {
+    console.log('=== DISPLAY MAIN BANNERS ===');
+    console.log('Banners from API:', banners);
+    
+    const container = document.getElementById('mainBannerContent');
+    const loader = document.getElementById('mainBannerLoader');
+    
+    // Filter active banners
+    const activeBanners = banners.filter(banner => banner.isActive !== false);
+    console.log('Active banners:', activeBanners);
+    
+    if (!activeBanners || activeBanners.length === 0) {
+        console.log('No active banners, showing static banner');
+        showStaticMainBanner();
+        return;
+    }
+    
+    let bannerHTML = '';
+    
+    if (activeBanners.length === 1) {
+        // Single banner
+        const banner = activeBanners[0];
+        console.log('Single banner found:', banner);
+        bannerHTML = createSingleBannerHTML(banner);
+    } else {
+        // Multiple banners with slider
+        console.log('Multiple banners found:', activeBanners.length);
+        bannerHTML = createBannerSliderHTML(activeBanners);
+    }
+    
+    container.innerHTML = bannerHTML;
+    loader.classList.add('hidden');
+    container.classList.remove('hidden');
+    
+    // Initialize slider if multiple banners
+    if (activeBanners.length > 1) {
+        initializeBannerSlider();
+    }
+}
+
+function createSingleBannerHTML(banner) {
+    const imageUrl = getBannerImageURL(banner);
+    
+    return `
+        <div class="relative w-full h-48 sm:h-64 md:h-80 lg:h-[500px]">
+            <!-- Image container -->
+            <div class="absolute inset-0 w-full h-full">
+                <img src="${imageUrl}" 
+                     alt="${banner.title || 'Find Your Dream Home'}" 
+                     class="w-full h-full object-cover"
+                     style="object-position: center center;">
+            </div>
+            <div class="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-transparent flex items-center">
+                <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="max-w-2xl">
+                        <h1 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-3 sm:mb-4">
+                            ${banner.title || 'Find Your Perfect Dream Home'}
+                        </h1>
+                        <p class="text-base sm:text-lg md:text-xl text-white/90 mb-4 sm:mb-5 max-w-md">
+                            ${banner.description || 'Browse through 5000+ verified properties with transparent pricing'}
+                        </p>
+                        ${banner.buttonText ? `
+                            <div class="flex flex-col sm:flex-row gap-3">
+                                <a href="${banner.buttonLink || '/properties'}" 
+                                   class="inline-block bg-primary hover:bg-blue-700 text-white px-5 sm:px-6 py-2.5 sm:py-3 rounded-lg font-medium text-center transition-all duration-300 text-sm sm:text-base">
+                                    ${banner.buttonText}
+                                </a>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}   
+
+function createBannerSliderHTML(banners) {
+    console.log('Creating slider HTML for', banners.length, 'banners');
+    
+    const slidesHTML = banners.map((banner, index) => {
+        const imageUrl = getBannerImageURL(banner);
+        console.log(`Banner ${index} image URL:`, imageUrl);
+        
+        return `
+            <div class="banner-slide ${index === 0 ? 'block' : 'hidden'} w-full h-48 sm:h-64 md:h-80 lg:h-[500px] relative">
+                <!-- Image container -->
+                <div class="absolute inset-0 w-full h-full">
+                    <img src="${imageUrl}" 
+                         alt="${banner.title || 'Banner'}" 
+                         class="w-full h-full object-cover"
+                         style="object-position: center center;"
+                         onerror="console.error('Failed to load banner image:', this.src)">
+                </div>
+                <div class="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-transparent flex items-center">
+                    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                        <div class="max-w-2xl">
+                            <h1 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-3 sm:mb-4">
+                                ${banner.title || 'Find Your Perfect Dream Home'}
+                            </h1>
+                            <p class="text-base sm:text-lg md:text-xl text-white/90 mb-4 sm:mb-5 max-w-md">
+                                ${banner.description || 'Browse through 5000+ verified properties with transparent pricing'}
+                            </p>
+                            ${banner.buttonText ? `
+                                <div class="flex flex-col sm:flex-row gap-3">
+                                    <a href="${banner.buttonLink || '/properties'}" 
+                                       class="inline-block bg-primary hover:bg-blue-700 text-white px-5 sm:px-6 py-2.5 sm:py-3 rounded-lg font-medium text-center transition-all duration-300 text-sm sm:text-base">
+                                        ${banner.buttonText}
+                                    </a>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+    
+    return `
+        <div class="relative w-full">
+            <div id="mainBannerSlider">
+                ${slidesHTML}
+            </div>
+            
+            <!-- Navigation Arrows -->
+            <button onclick="prevBannerSlide()" class="absolute left-4 top-1/2 transform -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-all duration-300 z-10">
+                <i class="fas fa-chevron-left text-sm sm:text-base"></i>
+            </button>
+            <button onclick="nextBannerSlide()" class="absolute right-4 top-1/2 transform -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-all duration-300 z-10">
+                <i class="fas fa-chevron-right text-sm sm:text-base"></i>
+            </button>
+        </div>
+    `;
+}
+
+function getBannerImageURL(banner) {
+    console.log('Getting banner image URL:', banner);
+    
+    // Try multiple image fields in priority order
+    if (banner.bannerFileSlidesUrls && banner.bannerFileSlidesUrls.length > 0) {
+        console.log('Using bannerFileSlidesUrls:', banner.bannerFileSlidesUrls[0]);
+        return `${API_BASE_URL}${banner.bannerFileSlidesUrls[0]}`;
+    }
+    else if (banner.bannerFileSlides && banner.bannerFileSlides.length > 0) {
+        console.log('Using bannerFileSlides:', banner.bannerFileSlides[0]);
+        return `${API_BASE_URL}/api/banners/get-Banner-Slide-Image/${banner.id}/slides/0`;
+    }
+    else if (banner.bannerFileTwoUrl) {
+        console.log('Using bannerFileTwoUrl:', banner.bannerFileTwoUrl);
+        return `${API_BASE_URL}${banner.bannerFileTwoUrl}`;
+    }
+    else if (banner.bannerFileTwo) {
+        console.log('Using bannerFileTwo:', banner.bannerFileTwo);
+        return `${API_BASE_URL}/api/banners/get-Banner-File-Two-Image/${banner.id}/filetwo`;
+    }
+    else if (banner.bannerFileThreeUrl) {
+        console.log('Using bannerFileThreeUrl:', banner.bannerFileThreeUrl);
+        return `${API_BASE_URL}${banner.bannerFileThreeUrl}`;
+    }
+    else if (banner.bannerFileThree) {
+        console.log('Using bannerFileThree:', banner.bannerFileThree);
+        return `${API_BASE_URL}/api/banners/get-Banner-File-Three-Image/${banner.id}/filethree`;
+    }
+    else if (banner.bannerFileFourUrl) {
+        console.log('Using bannerFileFourUrl:', banner.bannerFileFourUrl);
+        return `${API_BASE_URL}${banner.bannerFileFourUrl}`;
+    }
+    else if (banner.bannerFileFour) {
+        console.log('Using bannerFileFour:', banner.bannerFileFour);
+        return `${API_BASE_URL}/api/banners/get-Banner-File-Four-Image/${banner.id}/filefour`;
+    }
+    else {
+        console.log('No banner image found, using default');
+        return 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1600&q=80';
+    }
+}
+
+function showStaticMainBanner() {
+    const container = document.getElementById('mainBannerContent');
+    const loader = document.getElementById('mainBannerLoader');
+    
+    container.innerHTML = `
+        <div class="relative w-full h-48 sm:h-64 md:h-80 lg:h-[500px]">
+            <!-- Image container -->
+            <div class="absolute inset-0 w-full h-full">
+                <img src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1600&q=80" 
+                     alt="Find Your Dream Home" 
+                     class="w-full h-full object-cover"
+                     style="object-position: center center;">
+            </div>
+            <div class="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-transparent flex items-center">
+                <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="max-w-2xl">
+                        <h1 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-3 sm:mb-4">
+                            Find Your Perfect<br>Dream Home
+                        </h1>
+                        <p class="text-base sm:text-lg md:text-xl text-white/90 mb-4 sm:mb-5 max-w-md">
+                            Browse through 5000+ verified properties with transparent pricing
+                        </p>
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <a href="/properties" 
+                               class="inline-block bg-primary hover:bg-blue-700 text-white px-5 sm:px-6 py-2.5 sm:py-3 rounded-lg font-medium text-center transition-all duration-300 text-sm sm:text-base">
+                                Explore Properties
+                            </a>
+                            <a href="/contact" 
+                               class="inline-block bg-white hover:bg-gray-100 text-primary px-5 sm:px-6 py-2.5 sm:py-3 rounded-lg font-medium text-center transition-all duration-300 text-sm sm:text-base">
+                                Contact Agent
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    loader.classList.add('hidden');
+    container.classList.remove('hidden');
+}
+
+    // ========== LOAD BOTTOM BANNERS ==========
+async function loadBottomBanners() {
+    try {
+        console.log('Fetching BOTTOM banners...');
+        const response = await fetch(`${API_BASE_URL}/api/banners/type/BOTTOM`);
+        
+        console.log('API Response status:', response.status);
+        
+        if (!response.ok) {
+            console.error('API Error:', response.statusText);
+            throw new Error('Failed to fetch bottom banners');
+        }
+        
+        const banners = await response.json();
+        console.log('BOTTOM banners data:', banners);
+        
+        displayBottomBanners(banners);
+    } catch (error) {
+        console.error('Error loading bottom banners:', error);
+        showStaticBottomBanner();
+    }
+}
+
+function displayBottomBanners(banners) {
+    const container = document.getElementById('bottomBannerContent');
+    const loader = document.getElementById('bottomBannerLoader');
+    
+    // Filter active banners
+    const activeBanners = banners.filter(banner => banner.isActive !== false);
+    
+    if (!activeBanners || activeBanners.length === 0) {
+        showStaticBottomBanner();
+        return;
+    }
+    
+    // Take first bottom banner
+    const banner = activeBanners[0];
+    
+    // Get image URL (try different fields in order)
+    let imageUrl = getBottomBannerImageURL(banner);
+    
+    container.innerHTML = `
+        <div class="relative w-full h-48 sm:h-64 md:h-80 lg:h-[400px]">
+            <!-- Image container -->
+            <div class="absolute inset-0 w-full h-full">
+                <img src="${imageUrl}" 
+                     alt="${banner.title || 'List Your Property'}" 
+                     class="w-full h-full object-cover"
+                     style="object-position: center center;">
+            </div>
+            <div class="absolute inset-0 bg-gradient-to-r from-primary/90 to-secondary/90 flex items-center">
+                <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="max-w-3xl text-center mx-auto">
+                        <h2 class="text-xl sm:text-2xl md:text-3xl font-bold text-white mb-3 sm:mb-4">
+                            ${banner.title || 'Want to Sell or Rent Your Property?'}
+                        </h2>
+                        <p class="text-base sm:text-lg text-white/90 mb-4 sm:mb-5 max-w-2xl mx-auto">
+                            ${banner.description || 'List with us and get connected with genuine buyers. No commission until sold!'}
+                        </p>
+                        ${banner.buttonText ? `
+                            <a href="${banner.buttonLink || '/list-property'}" 
+                               class="inline-block bg-white hover:bg-gray-100 text-primary px-6 sm:px-8 py-2.5 sm:py-3 rounded-lg font-medium text-base sm:text-lg transition-all duration-300 hover:scale-105">
+                                ${banner.buttonText}
+                            </a>
+                        ` : ''}
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    loader.classList.add('hidden');
+    container.classList.remove('hidden');
+}
+
+// Also update the getBottomBannerImageURL function:
+function getBottomBannerImageURL(banner) {
+    // Try different image fields in order
+    if (banner.bannerFileTwo) {
+        return `${API_BASE_URL}/api/banners/get-Banner-File-Two-Image/${banner.id}/filetwo`;
+    } 
+    else if (banner.bannerFileThree) {
+        return `${API_BASE_URL}/api/banners/get-Banner-File-Three-Image/${banner.id}/filethree`;
+    } 
+    else if (banner.bannerFileFour) {
+        return `${API_BASE_URL}/api/banners/get-Banner-File-Four-Image/${banner.id}/filefour`;
+    } 
+    else if (banner.bannerFileSlides && banner.bannerFileSlides.length > 0) {
+        return `${API_BASE_URL}/api/banners/get-Banner-Slide-Image/${banner.id}/slides/0`;
+    } 
+    else {
+        return 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1600&q=80';
+    }
+}
+
+function showStaticBottomBanner() {
+    const container = document.getElementById('bottomBannerContent');
+    const loader = document.getElementById('bottomBannerLoader');
+    
+    container.innerHTML = `
+        <div class="relative w-full h-48 sm:h-64 md:h-80 lg:h-[400px]">
+            <!-- Image container -->
+            <div class="absolute inset-0 w-full h-full">
+                <img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1600&q=80" 
+                     alt="List Your Property with Us" 
+                     class="w-full h-full object-cover"
+                     style="object-position: center center;">
+            </div>
+            <div class="absolute inset-0 bg-gradient-to-r from-primary/90 to-secondary/90 flex items-center">
+                <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="max-w-3xl text-center mx-auto">
+                        <h2 class="text-xl sm:text-2xl md:text-3xl font-bold text-white mb-3 sm:mb-4">
+                            Want to Sell or Rent Your Property?
+                        </h2>
+                        <p class="text-base sm:text-lg text-white/90 mb-4 sm:mb-5 max-w-2xl mx-auto">
+                            List with us and get connected with genuine buyers. No commission until sold!
+                        </p>
+                        <a href="/list-property" 
+                           class="inline-block bg-white hover:bg-gray-100 text-primary px-6 sm:px-8 py-2.5 sm:py-3 rounded-lg font-medium text-base sm:text-lg transition-all duration-300 hover:scale-105">
+                            List Your Property Now
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    loader.classList.add('hidden');
+    container.classList.remove('hidden');
+}
+
+    // ========== LOAD FEATURED PROPERTIES ==========
+    async function loadFeaturedProperties() {
+        try {
+            // For demo, using static data. Replace with actual API call:
+            // const response = await fetch(`${API_BASE_URL}/api/properties/featured`);
+            // const properties = await response.json();
+            
+            // Using static data for demo
+            const properties = getStaticProperties();
+            displayFeaturedProperties(properties);
+        } catch (error) {
+            console.error('Error loading properties:', error);
+            displayStaticProperties();
+        }
+    }
+
+    function displayFeaturedProperties(properties) {
+        const container = document.getElementById('featuredPropertiesContainer');
+        
+        if (!properties || properties.length === 0) {
+            displayStaticProperties();
+            return;
+        }
+        
+        const propertiesHTML = properties.map(property => `
+            <div class="flex flex-col h-80 sm:h-96 md:h-[24rem] overflow-hidden transition-all duration-300 bg-white rounded-xl shadow-card hover:shadow-xl relative">
+                <div class="overflow-hidden h-48 sm:h-52 md:h-60 relative flex-shrink-0">
+                    <img src="${property.image}" alt="${property.title}" class="object-cover w-full h-full">
+                    <button class="absolute top-2 sm:top-3 right-2 sm:right-3 w-10 h-10 bg-white hover:bg-blue-50 rounded-full flex items-center justify-center shadow-md hover:shadow-lg text-gray-600 hover:text-primary transition-all duration-300" onclick="toggleWishlist(this, '${property.id}', '${property.title}', '${property.price}', '${property.location}', '${property.image}')">
+                        <i class="fas fa-heart text-base"></i>
+                    </button>
+                    <span class="absolute top-2 left-2 ${getStatusColor(property.status)} text-white text-xs px-2 py-1 rounded">${property.status}</span>
+                </div>
+                <div class="flex flex-col p-3 sm:p-4 md:p-5 flex-1">
+                    <h3 class="text-base sm:text-lg font-semibold">${property.title}</h3>
+                    <p class="mt-1 sm:mt-2 text-xs sm:text-sm text-gray-600">${property.details}</p>
+                    <div class="mt-2 flex items-center text-xs sm:text-sm text-gray-600">
+                        <i class="fas fa-map-marker-alt mr-1"></i>
+                        ${property.location}
+                    </div>
+                    <div class="mt-auto flex items-center justify-between">
+                        <span class="text-lg sm:text-xl font-bold text-primary">${property.price}</span>
+                        <a href="/property-details.html" class="bg-primary text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-xs sm:text-sm flex items-center space-x-1 sm:space-x-2">
+                            <span>View Details</span>
+                            <i class="fas fa-arrow-right text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+        
+        container.innerHTML = propertiesHTML;
+    }
+
+    function getStaticProperties() {
+        return [
+            {
+                id: '1',
+                title: 'Luxury Villa in Baner',
+                details: '4 BHK • 3000 sq.ft • 3 Bathrooms',
+                location: 'Baner, Pune',
+                price: '₹2.5 Cr',
+                status: 'FOR SALE',
+                image: 'https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&w=500'
+            },
+            {
+                id: '2',
+                title: 'Premium Apartment',
+                details: '3 BHK • 1800 sq.ft • 2 Bathrooms',
+                location: 'Koregaon Park, Pune',
+                price: '₹85 Lakhs',
+                status: 'FOR RENT',
+                image: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=500'
+            },
+            {
+                id: '3',
+                title: 'Commercial Office Space',
+                details: '2000 sq.ft • Ground Floor • Parking',
+                location: 'Hinjewadi, Pune',
+                price: '₹1.2 Cr',
+                status: 'COMMERCIAL',
+                image: 'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=500'
+            },
+            {
+                id: '4',
+                title: 'Residential Plot',
+                details: '2400 sq.yd • North Facing • Clear Title',
+                location: 'Wakad, Pune',
+                price: '₹50 Lakhs',
+                status: 'PLOT',
+                image: 'https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=500'
+            }
+        ];
+    }
+
+    function displayStaticProperties() {
+        const container = document.getElementById('featuredPropertiesContainer');
+        container.innerHTML = `
+            ${getStaticProperties().map(property => `
+                <div class="flex flex-col h-80 sm:h-96 md:h-[24rem] overflow-hidden transition-all duration-300 bg-white rounded-xl shadow-card hover:shadow-xl relative">
+                    <div class="overflow-hidden h-48 sm:h-52 md:h-60 relative flex-shrink-0">
+                        <img src="${property.image}" alt="${property.title}" class="object-cover w-full h-full">
+                        <button class="absolute top-2 sm:top-3 right-2 sm:right-3 w-10 h-10 bg-white hover:bg-blue-50 rounded-full flex items-center justify-center shadow-md hover:shadow-lg text-gray-600 hover:text-primary transition-all duration-300" onclick="toggleWishlist(this, '${property.id}', '${property.title}', '${property.price}', '${property.location}', '${property.image}')">
+                            <i class="fas fa-heart text-base"></i>
+                        </button>
+                        <span class="absolute top-2 left-2 ${getStatusColor(property.status)} text-white text-xs px-2 py-1 rounded">${property.status}</span>
+                    </div>
+                    <div class="flex flex-col p-3 sm:p-4 md:p-5 flex-1">
+                        <h3 class="text-base sm:text-lg font-semibold">${property.title}</h3>
+                        <p class="mt-1 sm:mt-2 text-xs sm:text-sm text-gray-600">${property.details}</p>
+                        <div class="mt-2 flex items-center text-xs sm:text-sm text-gray-600">
+                            <i class="fas fa-map-marker-alt mr-1"></i>
+                            ${property.location}
+                        </div>
+                        <div class="mt-auto flex items-center justify-between">
+                            <span class="text-lg sm:text-xl font-bold text-primary">${property.price}</span>
+                            <a href="/property-details.html" class="bg-primary text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-xs sm:text-sm flex items-center space-x-1 sm:space-x-2">
+                                <span>View Details</span>
+                                <i class="fas fa-arrow-right text-xs"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            `).join('')}
+        `;
+    }
+
+    function getStatusColor(status) {
+        switch(status) {
+            case 'FOR SALE': return 'bg-green-500';
+            case 'FOR RENT': return 'bg-blue-500';
+            case 'COMMERCIAL': return 'bg-orange-500';
+            case 'PLOT': return 'bg-purple-500';
+            default: return 'bg-gray-500';
+        }
+    }
+
+    // ========== BANNER SLIDER FUNCTIONS ==========
+    function initializeBannerSlider() {
+        window.currentSlide = 0;
+        window.slides = document.querySelectorAll('.banner-slide');
+        
+        if (window.slides.length > 1) {
+            // Auto slide every 5 seconds
+            clearInterval(window.slideInterval);
+            window.slideInterval = setInterval(nextBannerSlide, 5000);
+        }
+    }
+
+    function nextBannerSlide() {
+        if (!window.slides || window.slides.length <= 1) return;
+        
+        window.slides[window.currentSlide].classList.remove('block');
+        window.slides[window.currentSlide].classList.add('hidden');
+        window.currentSlide = (window.currentSlide + 1) % window.slides.length;
+        window.slides[window.currentSlide].classList.remove('hidden');
+        window.slides[window.currentSlide].classList.add('block');
+        
+        // Reset auto-slide timer
+        clearInterval(window.slideInterval);
+        window.slideInterval = setInterval(nextBannerSlide, 5000);
+    }
+
+    function prevBannerSlide() {
+        if (!window.slides || window.slides.length <= 1) return;
+        
+        window.slides[window.currentSlide].classList.remove('block');
+        window.slides[window.currentSlide].classList.add('hidden');
+        window.currentSlide = (window.currentSlide - 1 + window.slides.length) % window.slides.length;
+        window.slides[window.currentSlide].classList.remove('hidden');
+        window.slides[window.currentSlide].classList.add('block');
+        
+        // Reset auto-slide timer
+        clearInterval(window.slideInterval);
+        window.slideInterval = setInterval(nextBannerSlide, 5000);
+    }
+
+    // ========== UTILITY FUNCTIONS ==========
+    function toggleWishlist(button, propertyId, title, price, location, image) {
+        const wishlistCount = document.getElementById('wishlist-count');
+        const heartIcon = button.querySelector('i');
+        
+        if (heartIcon.classList.contains('text-red-500')) {
+            heartIcon.classList.remove('text-red-500');
+            heartIcon.classList.add('text-gray-600');
+            let count = parseInt(wishlistCount.textContent) - 1;
+            wishlistCount.textContent = count > 0 ? count : 0;
+            showNotification('Removed from shortlist');
+        } else {
+            heartIcon.classList.remove('text-gray-600');
+            heartIcon.classList.add('text-red-500');
+            let count = parseInt(wishlistCount.textContent) + 1;
+            wishlistCount.textContent = count;
+            showNotification('Added to shortlist');
+        }
+    }
+    
+    function showNotification(message) {
+        const notification = document.getElementById('notification');
+        const notificationText = document.getElementById('notification-text');
+        
+        notificationText.textContent = message;
+        notification.classList.remove('hidden');
+        
+        setTimeout(() => {
+            notification.classList.add('hidden');
+        }, 3000);
+    }
+</script>
+</body>
+</html>
