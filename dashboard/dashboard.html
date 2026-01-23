@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Prime Properties Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1a365d',
+                        secondary: '#2d3748'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .sidebar-transition {
+            transition: all 0.3s ease-in-out;
+        }
+
+        .sidebar-collapsed {
+            width: 80px !important;
+        }
+
+        .sidebar-text {
+            transition: opacity 0.2s ease-in-out;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .sidebar-collapsed .sidebar-text {
+            opacity: 0;
+            width: 0;
+        }
+
+        .main-content-shift {
+            transition: margin-left 0.3s ease-in-out;
+        }
+
+        .mobile-sidebar {
+            transform: translateX(-100%);
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .mobile-sidebar.open {
+            transform: translateX(0);
+        }
+
+        .stat-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #fff;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transform: translateX(120%);
+            transition: transform 0.3s ease-in-out;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            max-width: 350px;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            border-left: 4px solid #38a169;
+        }
+
+        .toast.error {
+            border-left: 4px solid #e53e3e;
+        }
+
+        .toast .icon {
+            margin-right: 10px;
+            font-size: 20px;
+        }
+
+        .toast.success .icon { color: #38a169; }
+        .toast.error .icon { color: #e53e3e; }
+
+        /* Logout button animation */
+        .logout-btn {
+            background: linear-gradient(135deg, #e53e3e 0%, #c53030 100%);
+            color: white;
+            border: none;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: linear-gradient(135deg, #c53030 0%, #9b2c2c 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(229, 62, 62, 0.3);
+        }
+
+        .logout-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Loading skeleton */
+        .skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 overflow-x-hidden">
+    
+    <!-- Toast Container -->
+    <div id="toastContainer"></div>
+
+    <!-- Desktop Sidebar -->
+    <div class="fixed left-0 top-0 bg-white text-gray-800 w-64 h-full flex-shrink-0 hidden md:flex flex-col sidebar-transition z-30 shadow-lg" id="sidebar">
+        <div class="p-4 border-b border-gray-200">
+            <div class="flex items-center justify-between">
+                <img src="/IMG/nohat_bg_removed_8c9aa728.png" alt="Prime Properties Logo" class="logo max-w-[180px]"> 
+                <button class="text-gray-600 hover:text-primary transition-colors flex-shrink-0" id="toggleSidebar">
+                    <i class="fas fa-chevron-left" id="toggleIcon"></i>
+                </button>
+            </div>
+        </div>
+        <nav class="flex-1 p-4 overflow-y-auto">
+            <ul class="space-y-2">
+                <li>
+                    <a href="/dashboard/dashboard.html"
+                        class="flex items-center space-x-3 p-3 rounded-lg bg-primary text-white font-medium transition-colors group"
+                        title="Dashboard">
+                        <i class="fas fa-tachometer-alt min-w-[20px] flex-shrink-0"></i>
+                        <span class="sidebar-text">Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/property/property.html"
+                        class="flex items-center space-x-3 p-3 rounded-lg hover:bg-primary hover:text-white text-gray-700 transition-colors group"
+                        title="Property Management">
+                        <i class="fas fa-home min-w-[20px] flex-shrink-0"></i>
+                        <span class="sidebar-text">Property Management</span>
+                    </a>
+                </li>
+                
+                <li>
+                    <a href="/agent-management/agent-management.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-primary hover:text-white text-gray-700 transition-colors group" title="Agent Management">
+                        <i class="fas fa-user-tie min-w-[20px] flex-shrink-0"></i>
+                        <span class="sidebar-text">Agent Management</span>
+                    </a>
+                </li>
+                
+                <li>
+                    <a href="/enquiry-management/enquiry-management.html"
+                        class="flex items-center space-x-3 p-3 rounded-lg hover:bg-primary hover:text-white text-gray-700 transition-colors group"
+                        title="Enquiry Management">
+                        <i class="fas fa-envelope min-w-[20px] flex-shrink-0"></i>
+                        <span class="sidebar-text">Enquiry Management</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin-banner.html"
+                        class="flex items-center space-x-3 p-3 rounded-lg hover:bg-primary hover:text-white text-gray-700 transition-colors group"
+                        title="Banner Management">
+                        <i class="fas fa-images min-w-[20px] flex-shrink-0"></i>
+                        <span class="sidebar-text">Banner Management</span>
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Logout Section (Bottom of Sidebar) -->
+            <div class="mt-auto pt-6 border-t border-gray-200">
+                <button onclick="logout()" 
+                        class="logout-btn w-full flex items-center space-x-3 p-3 rounded-lg font-medium transition-all duration-300 group">
+                    <i class="fas fa-sign-out-alt min-w-[20px] flex-shrink-0"></i>
+                    <span class="sidebar-text">Logout</span>
+                </button>
+                <div class="mt-4 text-xs text-gray-500 text-center sidebar-text">
+                    <p>Logged in as: <span id="loggedInUser">Admin</span></p>
+                    <p>Last login: <span id="lastLogin">Just now</span></p>
+                </div>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Mobile Sidebar Overlay -->
+    <div class="fixed inset-0 bg-black bg-opacity-50 z-40 md:hidden" id="sidebarOverlay" style="display: none;">
+        <div class="bg-white text-gray-800 w-64 h-full mobile-sidebar flex flex-col" id="mobileSidebarContent">
+            <div class="p-4 border-b border-gray-200 flex-shrink-0">
+                <div class="flex items-center justify-between">
+                    <img src="/IMG/nohat_bg_removed_8c9aa728.png" alt="Prime Properties Logo" class="logo max-w-[180px]"> 
+                    <button class="text-gray-600 hover:text-primary" id="closeMobileSidebar">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>          
+            <nav class="flex-1 p-4 overflow-y-auto">
+                <ul class="space-y-2">
+                    <li><a href="../index.html" class="flex items-center space-x-3 p-3 rounded-lg bg-primary text-white font-medium"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a></li>
+                    <li><a href="../properties/property-management.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-primary hover:text-white text-gray-700"><i class="fas fa-home"></i><span>Property Management</span></a></li>
+                    <li><a href="../agents/agent-management.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-primary hover:text-white text-gray-700"><i class="fas fa-user-tie"></i><span>Agent Management</span></a></li>
+                    <li><a href="../enquiries/enquiry-management.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-primary hover:text-white text-gray-700"><i class="fas fa-envelope"></i><span>Enquiry Management</span></a></li>
+                    <li><a href="../BannerManagement/BannerManagement.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-primary hover:text-white text-gray-700"><i class="fas fa-images"></i><span>Banner Management</span></a></li>
+                    
+                    <!-- Mobile Logout -->
+                    <li class="mt-6 pt-4 border-t border-gray-200">
+                        <button onclick="logout()" 
+                                class="logout-btn w-full flex items-center space-x-3 p-3 rounded-lg font-medium transition-all duration-300">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Logout</span>
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-1 ml-0 md:ml-64 main-content-shift" id="mainContent">
+        <!-- Top Navbar -->
+        <nav class="bg-white shadow-sm border-b px-6 py-4 sticky top-0 z-20">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <button class="md:hidden text-gray-600 hover:text-gray-800" id="mobileToggleSidebar">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                    <h1 class="text-2xl font-bold text-gray-800">Dashboard</h1>
+                </div>
+
+                
+                <div class="flex items-center space-x-4">
+                    <span class="text-sm text-gray-600 hidden md:block" id="userRoleDisplay">Admin Panel</span>
+                    <div class="relative">
+                        <button class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-secondary transition-colors flex items-center space-x-2" id="refreshBtn">
+                            <i class="fas fa-sync-alt"></i>
+                            <span>Refresh Data</span>
+                        </button>
+                    </div>
+
+                            <div class="flex items-center space-x-4">
+            <!-- ADD THIS BUTTON -->
+            <a href="../index.html" target="_blank" 
+               class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors flex items-center space-x-2">
+                <i class="fas fa-external-link-alt"></i>
+                <span>Visit Website</span>
+            </a>
+                    <div class="relative group">
+                        <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center cursor-pointer hover:bg-secondary transition-colors">
+                            <i class="fas fa-user text-white text-lg"></i>
+                        </div>
+                        <!-- Quick User Menu Dropdown -->
+                        <div class="hidden group-hover:block absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-30">
+                            <div class="p-3 border-b border-gray-100">
+                                <p class="font-medium text-gray-800">Admin User</p>
+                                <p class="text-xs text-gray-500">kunashmedia@gmail.com</p>
+                            </div>
+                            <button onclick="logout()" 
+                                    class="w-full text-left px-4 py-2 text-red-600 hover:bg-red-50 flex items-center space-x-2">
+                                <i class="fas fa-sign-out-alt"></i>
+                                <span>Logout</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <div class="p-6">
+            <!-- Welcome Section -->
+            <div class="mb-8 bg-gradient-to-r from-primary to-secondary rounded-xl p-6 text-white">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center">
+                    <div>
+                        <h2 class="text-2xl font-bold mb-2">Welcome back, Admin!</h2>
+                        <p class="text-blue-100">Here's what's happening with your properties today.</p>
+                        <div class="mt-4 flex items-center space-x-4 text-sm">
+                            <span class="bg-blue-500 bg-opacity-30 px-3 py-1 rounded-full">
+                                <i class="fas fa-calendar-alt mr-1"></i>
+                                <span id="currentDate">Loading...</span>
+                            </span>
+                            <span class="bg-green-500 bg-opacity-30 px-3 py-1 rounded-full">
+                                <i class="fas fa-clock mr-1"></i>
+                                <span id="currentTime">Loading...</span>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="mt-4 md:mt-0">
+                        <button onclick="generateReport()" class="bg-white text-primary px-6 py-2 rounded-lg hover:bg-gray-100 transition-colors flex items-center space-x-2">
+                            <i class="fas fa-download"></i>
+                            <span>Download Report</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <!-- Total Properties -->
+                <div class="bg-white rounded-xl shadow-sm p-6 stat-card">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <p class="text-gray-500 text-sm">Total Properties</p>
+                            <h3 id="totalProperties" class="text-3xl font-bold text-gray-800">--</h3>
+                        </div>
+                        <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-home text-blue-600 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-center text-sm">
+                        <span id="propertiesChange" class="text-gray-500">Loading...</span>
+                        <a href="/property/property.html" class="ml-auto text-primary hover:text-secondary flex items-center">
+                            View All <i class="fas fa-arrow-right ml-1"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Total Agents -->
+                <div class="bg-white rounded-xl shadow-sm p-6 stat-card">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <p class="text-gray-500 text-sm">Total Agents</p>
+                            <h3 id="totalAgents" class="text-3xl font-bold text-gray-800">--</h3>
+                        </div>
+                        <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-user-tie text-green-600 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-center text-sm">
+                        <span id="agentsChange" class="text-gray-500">Loading...</span>
+                        <a href="/agent-management/agent-management.html" class="ml-auto text-primary hover:text-secondary flex items-center">
+                            View All <i class="fas fa-arrow-right ml-1"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Total Enquiries -->
+                <div class="bg-white rounded-xl shadow-sm p-6 stat-card">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <p class="text-gray-500 text-sm">New Enquiries</p>
+                            <h3 id="totalEnquiries" class="text-3xl font-bold text-gray-800">--</h3>
+                        </div>
+                        <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-envelope text-purple-600 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-center text-sm">
+                        <span id="enquiriesChange" class="text-gray-500">Loading...</span>
+                        <a href="/enquiry-management/enquiry-management.html" class="ml-auto text-primary hover:text-secondary flex items-center">
+                            View All <i class="fas fa-arrow-right ml-1"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Active Banners -->
+                <div class="bg-white rounded-xl shadow-sm p-6 stat-card">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <p class="text-gray-500 text-sm">Active Banners</p>
+                            <h3 id="activeBanners" class="text-3xl font-bold text-gray-800">--</h3>
+                        </div>
+                        <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-images text-yellow-600 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-center text-sm">
+                        <span id="bannersChange" class="text-gray-500">Loading...</span>
+                        <a href="/admin-banner.html" class="ml-auto text-primary hover:text-secondary flex items-center">
+                            View All <i class="fas fa-arrow-right ml-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <!-- Properties by Type Chart -->
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800">Properties by Type</h3>
+                        <div class="flex space-x-2">
+                            <button class="text-xs px-3 py-1 rounded-full bg-gray-100 text-gray-600" onclick="changeChartPeriod('week')">Week</button>
+                            <button class="text-xs px-3 py-1 rounded-full bg-primary text-white" onclick="changeChartPeriod('month')">Month</button>
+                            <button class="text-xs px-3 py-1 rounded-full bg-gray-100 text-gray-600" onclick="changeChartPeriod('year')">Year</button>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="propertiesChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Enquiries Trend Chart -->
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800">Enquiries Trend</h3>
+                        <div class="text-sm text-gray-500">
+                            Last 7 days
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="enquiriesChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity & Quick Stats -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Recent Properties -->
+                <div class="lg:col-span-2 bg-white rounded-xl shadow-sm p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800">Recent Properties</h3>
+                        <a href="/property/property.html" class="text-primary hover:text-secondary text-sm flex items-center">
+                            View All <i class="fas fa-arrow-right ml-1"></i>
+                        </a>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="border-b border-gray-200">
+                                    <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">Property</th>
+                                    <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">Type</th>
+                                    <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">Price</th>
+                                    <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentProperties">
+                                <!-- Data will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-6">Quick Stats</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3">
+                                    <i class="fas fa-eye text-blue-600"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-600">Total Views</p>
+                                    <p id="totalViews" class="font-semibold">--</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-green-50 rounded-lg">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-3">
+                                    <i class="fas fa-check-circle text-green-600"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-600">Active Listings</p>
+                                    <p id="activeListings" class="font-semibold">--</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-purple-50 rounded-lg">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center mr-3">
+                                    <i class="fas fa-star text-purple-600"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-600">Avg. Rating</p>
+                                    <p id="avgRating" class="font-semibold">--</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-yellow-50 rounded-lg">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center mr-3">
+                                    <i class="fas fa-bolt text-yellow-600"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-600">Response Time</p>
+                                    <p id="avgResponseTime" class="font-semibold">--</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script src="/dashboard/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Property Management - Prime Properties Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1a365d',
+                        secondary: '#2d3748'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .sidebar-transition {
+            transition: all 0.3s ease-in-out;
+        }
+
+        .sidebar-collapsed {
+            width: 80px !important;
+        }
+
+        .sidebar-text {
+            transition: opacity 0.2s ease-in-out;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .sidebar-collapsed .sidebar-text {
+            opacity: 0;
+            width: 0;
+        }
+
+        .main-content-shift {
+            transition: margin-left 0.3s ease-in-out;
+        }
+
+        .mobile-sidebar {
+            transform: translateX(-100%);
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .mobile-sidebar.open {
+            transform: translateX(0);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 50;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.4);
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .property-image-preview {
+            width: 120px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid #e5e7eb;
+        }
+
+        .feature-badge {
+            display: inline-flex;
+            align-items: center;
+            background: #f3f4f6;
+            border-radius: 20px;
+            padding: 4px 12px;
+            margin: 4px;
+            font-size: 14px;
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #fff;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transform: translateX(120%);
+            transition: transform 0.3s ease-in-out;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            max-width: 350px;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            border-left: 4px solid #38a169;
+        }
+
+        .toast.error {
+            border-left: 4px solid #e53e3e;
+        }
+
+        .toast .icon {
+            margin-right: 10px;
+            font-size: 20px;
+        }
+
+        .toast.success .icon { color: #38a169; }
+        .toast.error .icon { color: #e53e3e; }
+
+        /* Logout button animation */
+        .logout-btn {
+            background: linear-gradient(135deg, #e53e3e 0%, #c53030 100%);
+            color: white;
+            border: none;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: linear-gradient(135deg, #c53030 0%, #9b2c2c 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(229, 62, 62, 0.3);
+        }
+
+        .logout-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Select2 customization */
+        .select2-container--default .select2-selection--single {
+            height: 42px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            padding: 8px;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 42px;
+        }
+
+        /* Image upload area */
+        .image-upload-area {
+            border: 2px dashed #cbd5e0;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .image-upload-area:hover {
+            border-color: #4299e1;
+            background-color: #ebf8ff;
+        }
+
+        .image-preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .image-preview-item {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .image-preview-item img {
+            width: 100%;
+            height: 100px;
+            object-fit: cover;
+        }
+
+        .remove-image-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: #ef4444;
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        /* Property card */
+        .property-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .property-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Status badges */
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-available { background: #d1fae5; color: #065f46; }
+        .status-rented { background: #fef3c7; color: #92400e; }
+        .status-sold { background: #fee2e2; color: #991b1b; }
+        .status-pending { background: #e0e7ff; color: #3730a3; }
+    </style>
+</head>
+
+<body class="bg-gray-50 overflow-x-hidden">
+    
+    <!-- Toast Container -->
+    <div id="toastContainer"></div>
+
+    <!-- Desktop Sidebar -->
+    <div class="fixed left-0 top-0 bg-white text-gray-800 w-64 h-full flex-shrink-0 hidden md:flex flex-col sidebar-transition z-30 shadow-lg" id="sidebar">
+        <div class="p-4 border-b border-gray-200">
+            <div class="flex items-center justify-between">
+                <img src="/IMG/nohat_bg_removed_8c9aa728.png" alt="Prime Properties Logo" class="logo max-w-[180px]"> 
+                <button class="text-gray-600 hover:text-primary transition-colors flex-shrink-0" id="toggleSidebar">
+                    <i class="fas fa-chevron-left" id="toggleIcon"></i>
+                </button>
+            </div>
+        </div>
+        <nav class="flex-1 p-4 overflow-y-auto">
+            <ul class="space-y-2">
+                <li>
+                    <a href="/dashboard/dashboard.html"
+                        class="flex items-center space-x-3 p-3 rounded-lg hover:bg-primary hover:text-white text-gray-700 transition-colors group"
+                        title="Dashboard">
+                        <i class="fas fa-tachometer-alt min-w-[20px] flex-shrink-0"></i>
+                        <span class="sidebar-text">Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/property/property.html"
+                        class="flex items-center space-x-3 p-3 rounded-lg bg-primary text-white font-medium transition-colors group"
+                        title="Property Management">
+                        <i class="fas fa-home min-w-[20px] flex-shrink-0"></i>
+                        <span class="sidebar-text">Property Management</span>
+                    </a>
+                </li>
+                
+                <li>
+                    <a href="/agent-management/agent-management.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-primary hover:text-white text-gray-700 transition-colors group" title="Agent Management">
+                        <i class="fas fa-user-tie min-w-[20px] flex-shrink-0"></i>
+                        <span class="sidebar-text">Agent Management</span>
+                    </a>
+                </li>
+                
+                <li>
+                    <a href="/enquiry-management/enquiry-management.html"
+                        class="flex items-center space-x-3 p-3 rounded-lg hover:bg-primary hover:text-white text-gray-700 transition-colors group"
+                        title="Enquiry Management">
+                        <i class="fas fa-envelope min-w-[20px] flex-shrink-0"></i>
+                        <span class="sidebar-text">Enquiry Management</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin-banner.html"
+                        class="flex items-center space-x-3 p-3 rounded-lg hover:bg-primary hover:text-white text-gray-700 transition-colors group"
+                        title="Banner Management">
+                        <i class="fas fa-images min-w-[20px] flex-shrink-0"></i>
+                        <span class="sidebar-text">Banner Management</span>
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Logout Section (Bottom of Sidebar) -->
+            <div class="mt-auto pt-6 border-t border-gray-200">
+                <button onclick="logout()" 
+                        class="logout-btn w-full flex items-center space-x-3 p-3 rounded-lg font-medium transition-all duration-300 group">
+                    <i class="fas fa-sign-out-alt min-w-[20px] flex-shrink-0"></i>
+                    <span class="sidebar-text">Logout</span>
+                </button>
+                <div class="mt-4 text-xs text-gray-500 text-center sidebar-text">
+                    <p>Logged in as: <span id="loggedInUser">Admin</span></p>
+                </div>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Mobile Sidebar Overlay -->
+    <div class="fixed inset-0 bg-black bg-opacity-50 z-40 md:hidden" id="sidebarOverlay" style="display: none;">
+        <div class="bg-white text-gray-800 w-64 h-full mobile-sidebar flex flex-col" id="mobileSidebarContent">
+            <div class="p-4 border-b border-gray-200 flex-shrink-0">
+                <div class="flex items-center justify-between">
+                    <img src="/IMG/nohat_bg_removed_8c9aa728.png" alt="Prime Properties Logo" class="logo max-w-[180px]"> 
+                    <button class="text-gray-600 hover:text-primary" id="closeMobileSidebar">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>          
+            <nav class="flex-1 p-4 overflow-y-auto">
+                <ul class="space-y-2">
+                    <li><a href="/dashboard/dashboard.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-primary hover:text-white text-gray-700"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a></li>
+                    <li><a href="/property/property.html" class="flex items-center space-x-3 p-3 rounded-lg bg-primary text-white font-medium"><i class="fas fa-home"></i><span>Property Management</span></a></li>
+                    <li><a href="/agent-management/agent-management.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-primary hover:text-white text-gray-700"><i class="fas fa-user-tie"></i><span>Agent Management</span></a></li>
+                    <li><a href="/enquiry-management/enquiry-management.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-primary hover:text-white text-gray-700"><i class="fas fa-envelope"></i><span>Enquiry Management</span></a></li>
+                    <li><a href="/admin-banner.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-primary hover:text-white text-gray-700"><i class="fas fa-images"></i><span>Banner Management</span></a></li>
+                    
+                    <!-- Mobile Logout -->
+                    <li class="mt-6 pt-4 border-t border-gray-200">
+                        <button onclick="logout()" 
+                                class="logout-btn w-full flex items-center space-x-3 p-3 rounded-lg font-medium transition-all duration-300">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Logout</span>
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-1 ml-0 md:ml-64 main-content-shift" id="mainContent">
+        <!-- Top Navbar -->
+        <nav class="bg-white shadow-sm border-b px-6 py-4 sticky top-0 z-20">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <button class="md:hidden text-gray-600 hover:text-gray-800" id="mobileToggleSidebar">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                    <h1 class="text-2xl font-bold text-gray-800">Property Management</h1>
+                </div>
+
+                
+                <div class="flex items-center space-x-4">
+                    <span class="text-sm text-gray-600 hidden md:block" id="userRoleDisplay">Admin Panel</span>
+                    <div class="relative group">
+                        <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center cursor-pointer hover:bg-secondary transition-colors">
+                            <i class="fas fa-user text-white text-lg"></i>
+                        </div>
+
+                        
+                        <!-- Quick User Menu Dropdown -->
+                        <div class="hidden group-hover:block absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-30">
+                            <div class="p-3 border-b border-gray-100">
+                                <p class="font-medium text-gray-800">Admin User</p>
+                                <p class="text-xs text-gray-500">kunashmedia@gmail.com</p>
+                            </div>
+                            <button onclick="logout()" 
+                                    class="w-full text-left px-4 py-2 text-red-600 hover:bg-red-50 flex items-center space-x-2">
+                                <i class="fas fa-sign-out-alt"></i>
+                                <span>Logout</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <div class="p-6">
+            <!-- Header with Filters and Add Button -->
+            <div class="mb-6">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center space-y-4 md:space-y-0">
+                    <div>
+                        <h2 class="text-xl font-semibold text-gray-800">Manage Properties</h2>
+                        <p class="text-gray-600 text-sm">Add, edit, and manage your property listings</p>
+                    </div>
+                    <div class="flex space-x-3">
+                        <!-- Search Box -->
+                        <div class="relative">
+                            <input type="text" id="searchInput" placeholder="Search properties..." 
+                                   class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent w-full md:w-64">
+                            <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                        </div>
+                        <!-- Add Property Button -->
+                        <button id="addPropertyBtn"
+                            class="bg-primary text-white px-6 py-2 rounded-lg hover:bg-secondary transition-colors flex items-center space-x-2">
+                            <i class="fas fa-plus"></i>
+                            <span>Add Property</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filters Row -->
+                <div class="mt-4 flex flex-wrap gap-3">
+                    <select id="statusFilter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary">
+                        <option value="">All Status</option>
+                        <option value="AVAILABLE">Available</option>
+                        <option value="RENTED">Rented</option>
+                        <option value="SOLD">Sold</option>
+                        <option value="PENDING">Pending</option>
+                    </select>
+
+                    <select id="typeFilter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary">
+                        <option value="">All Types</option>
+                        <option value="HOUSE">House</option>
+                        <option value="APARTMENT">Apartment</option>
+                        <option value="VILLA">Villa</option>
+                        <option value="COMMERCIAL">Commercial</option>
+                        <option value="LAND">Land</option>
+                    </select>
+
+                    <select id="priceRangeFilter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary">
+                        <option value="">Price Range</option>
+                        <option value="0-100000">Under $100,000</option>
+                        <option value="100000-500000">$100,000 - $500,000</option>
+                        <option value="500000-1000000">$500,000 - $1M</option>
+                        <option value="1000000+">Over $1M</option>
+                    </select>
+
+                    <button id="clearFilters" class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
+                        Clear Filters
+                    </button>
+                </div>
+            </div>
+
+            <!-- Properties List/Grid View Toggle -->
+            <div class="mb-4 flex justify-between items-center">
+                <div class="text-sm text-gray-600" id="propertiesCount">
+                    Loading properties...
+                </div>
+                <div class="flex items-center space-x-2">
+                    <span class="text-sm text-gray-600">View:</span>
+                    <button id="listViewBtn" class="p-2 rounded-lg bg-primary text-white" title="List View">
+                        <i class="fas fa-list"></i>
+                    </button>
+                    <button id="gridViewBtn" class="p-2 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300" title="Grid View">
+                        <i class="fas fa-th-large"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Properties Container -->
+            <div id="propertiesContainer">
+                <!-- List View -->
+                <div id="listView" class="hidden">
+                    <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Property</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Price</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date Added</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="propertiesTableBody" class="bg-white divide-y divide-gray-200">
+                                <!-- Properties will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Grid View -->
+                <div id="gridView" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Properties cards will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="text-center py-12 hidden">
+                <i class="fas fa-home text-gray-300 text-6xl mb-4"></i>
+                <p class="text-gray-500 text-lg">No properties found</p>
+                <p class="text-gray-400 text-sm">Click "Add Property" to create your first listing</p>
+            </div>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="text-center py-12">
+                <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+                <p class="mt-4 text-gray-500">Loading properties...</p>
+            </div>
+
+            <!-- Pagination -->
+            <div id="paginationContainer" class="mt-6 flex justify-center hidden">
+                <nav class="inline-flex rounded-md shadow">
+                    <button id="prevPage" class="px-3 py-2 rounded-l-lg border border-gray-300 bg-white text-gray-500 hover:bg-gray-50">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <div id="pageNumbers" class="flex">
+                        <!-- Page numbers will be inserted here -->
+                    </div>
+                    <button id="nextPage" class="px-3 py-2 rounded-r-lg border border-gray-300 bg-white text-gray-500 hover:bg-gray-50">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Property Modal -->
+    <div id="propertyModal" class="modal">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-4xl mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center sticky top-0 bg-white z-10">
+                <h3 class="text-xl font-semibold text-gray-800" id="modalTitle">Add New Property</h3>
+                <button id="closeModalBtn" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <form id="propertyForm" class="p-6 space-y-6">
+                <input type="hidden" id="propertyId" name="propertyId">
+
+                <!-- Property Basic Information -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Property Title -->
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Property Title *</label>
+                        <input type="text" id="propertyTitle" name="propertyTitle" required
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                            placeholder="e.g., Luxury Villa with Ocean View">
+                    </div>
+
+                    <!-- Property Type -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Property Type *</label>
+                        <select id="propertyType" name="propertyType" required
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                            <option value="">Select Type</option>
+                            <option value="HOUSE">House</option>
+                            <option value="APARTMENT">Apartment</option>
+                            <option value="VILLA">Villa</option>
+                            <option value="COMMERCIAL">Commercial</option>
+                            <option value="LAND">Land</option>
+                            <option value="CONDO">Condominium</option>
+                            <option value="TOWNHOUSE">Townhouse</option>
+                        </select>
+                    </div>
+
+                    <!-- Status -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Status *</label>
+                        <select id="propertyStatus" name="propertyStatus" required
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                            <option value="AVAILABLE">Available</option>
+                            <option value="RENTED">Rented</option>
+                            <option value="SOLD">Sold</option>
+                            <option value="PENDING">Pending</option>
+                        </select>
+                    </div>
+
+                    <!-- Price -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Price ($) *</label>
+                        <input type="number" id="propertyPrice" name="propertyPrice" required min="0" step="0.01"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                            placeholder="e.g., 500000">
+                    </div>
+
+                    <!-- Area -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Area (sq ft)</label>
+                        <input type="number" id="propertyArea" name="propertyArea" min="0"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                            placeholder="e.g., 2500">
+                    </div>
+
+                    <!-- Bedrooms -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Bedrooms</label>
+                        <input type="number" id="bedrooms" name="bedrooms" min="0"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                            placeholder="e.g., 3">
+                    </div>
+
+                    <!-- Bathrooms -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Bathrooms</label>
+                        <input type="number" id="bathrooms" name="bathrooms" min="0" step="0.5"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                            placeholder="e.g., 2.5">
+                    </div>
+
+                    <!-- Garage -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Garage Spaces</label>
+                        <input type="number" id="garage" name="garage" min="0"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                            placeholder="e.g., 2">
+                    </div>
+
+                    <!-- Year Built -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Year Built</label>
+                        <input type="number" id="yearBuilt" name="yearBuilt" min="1800" max="2024"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                            placeholder="e.g., 2020">
+                    </div>
+                </div>
+
+                <!-- Location Information -->
+                <div>
+                    <h4 class="text-lg font-medium text-gray-800 mb-4">Location Details</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Address *</label>
+                            <input type="text" id="address" name="address" required
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                                placeholder="Street address">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">City *</label>
+                            <input type="text" id="city" name="city" required
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                                placeholder="City">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">State/Province</label>
+                            <input type="text" id="state" name="state"
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                                placeholder="State">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Zip/Postal Code</label>
+                            <input type="text" id="zipCode" name="zipCode"
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                                placeholder="Zip code">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Country</label>
+                            <input type="text" id="country" name="country"
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                                placeholder="Country" value="United States">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Description *</label>
+                    <textarea id="description" name="description" rows="4" required
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                        placeholder="Describe the property in detail..."></textarea>
+                </div>
+
+                <!-- Features -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Features & Amenities</label>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+                        <label class="flex items-center">
+                            <input type="checkbox" name="features" value="Swimming Pool" class="mr-2">
+                            <span>Swimming Pool</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="features" value="Garden" class="mr-2">
+                            <span>Garden</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="features" value="Garage" class="mr-2">
+                            <span>Garage</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="features" value="Balcony" class="mr-2">
+                            <span>Balcony</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="features" value="Security System" class="mr-2">
+                            <span>Security System</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="features" value="Central Heating" class="mr-2">
+                            <span>Central Heating</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="features" value="Air Conditioning" class="mr-2">
+                            <span>Air Conditioning</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="features" value="Fireplace" class="mr-2">
+                            <span>Fireplace</span>
+                        </label>
+                    </div>
+                    <input type="text" id="customFeatures" 
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                        placeholder="Add custom features (comma separated)">
+                </div>
+
+                <!-- Images Upload -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Property Images *</label>
+                    <div class="image-upload-area" id="imageUploadArea">
+                        <input type="file" id="propertyImages" name="propertyImages" multiple accept="image/*" class="hidden">
+                        <i class="fas fa-cloud-upload-alt text-gray-400 text-3xl mb-2"></i>
+                        <p class="text-gray-600">Click to upload images or drag and drop</p>
+                        <p class="text-gray-400 text-sm">Upload up to 10 images (PNG, JPG up to 5MB each)</p>
+                    </div>
+                    <div id="imagePreview" class="image-preview-grid">
+                        <!-- Image previews will be shown here -->
+                    </div>
+                </div>
+
+                <!-- Agent Assignment -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Assigned Agent</label>
+                    <select id="agentId" name="agentId" 
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                        <option value="">Select Agent</option>
+                        <!-- Agents will be loaded dynamically -->
+                    </select>
+                </div>
+
+                <!-- Virtual Tour -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Virtual Tour URL (YouTube/Google Street View)</label>
+                    <input type="url" id="virtualTour" name="virtualTour"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                        placeholder="https://www.youtube.com/embed/...">
+                </div>
+
+                <!-- Form Actions -->
+                <div class="flex justify-end space-x-3 pt-6 border-t border-gray-200">
+                    <button type="button" id="cancelBtn"
+                        class="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                        class="px-6 py-3 bg-primary text-white rounded-lg hover:bg-secondary transition-colors flex items-center space-x-2">
+                        <i class="fas fa-save"></i>
+                        <span>Save Property</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Property Modal -->
+    <div id="viewPropertyModal" class="modal">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-3xl mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center sticky top-0 bg-white z-10">
+                <h3 class="text-xl font-semibold text-gray-800" id="viewModalTitle">Property Details</h3>
+                <button id="closeViewModalBtn" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="p-6" id="propertyDetailsContent">
+                <!-- Property details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-md mx-4">
+            <div class="p-6">
+                <div class="text-center">
+                    <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100 mb-4">
+                        <i class="fas fa-exclamation-triangle text-red-600 text-xl"></i>
+                    </div>
+                    <h3 class="text-lg font-medium text-gray-900 mb-2">Delete Property</h3>
+                    <p class="text-gray-500 mb-6">Are you sure you want to delete this property? This action cannot be undone.</p>
+                    <div class="flex justify-center space-x-3">
+                        <button id="cancelDeleteBtn" class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
+                            Cancel
+                        </button>
+                        <button id="confirmDeleteBtn" class="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700">
+                            Delete Property
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="/property/property.js"></script>
+</body>
+</html>
